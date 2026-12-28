@@ -60,6 +60,7 @@ dt{color:var(--red);white-space:nowrap}dd{margin:0}
 @media(max-height:480px){#log{top:70px}#title{align-content:center;gap:10px}#title h1{font-size:40px}.spell{height:64px;width:66px}.spell canvas{width:24px;height:24px}}
 .spell small{position:absolute;right:3px;top:3px;display:flex;flex-direction:column;gap:0}.spell small canvas{width:12px;height:12px;margin:0}
 .spell.link::before{content:"▶";position:absolute;left:2px;top:22px;color:var(--red);font-size:14px}
+.spell.lack span,.lack{color:var(--red)}
 .spell.new{animation:nw 1s steps(2) infinite}@keyframes nw{50%{background:#ffe071}}
 @media(prefers-reduced-motion:reduce){.spell.new{animation:none;background:#ffe071}}
 #book{padding:8px}#book .box{width:min(560px,100%);max-height:calc(100dvh - 16px);padding:12px;margin:auto;display:flex;flex-direction:column;overflow:auto}
@@ -225,17 +226,17 @@ const RUNE={ // 特殊効果
   big:{n:'巨大化',c:'#c9731c',t:'魔法が35%大きくなる',g:'www...|ww....|w.w..w|...w.w|....ww|...www'},
   power:{n:'強撃',c:'#8a2b45',t:'威力が35%上がる。消費MPも増える',g:'..ww..|.wwww.|ww..ww|..ww..|.wwww.|ww..ww'},
   haste:{n:'早詠み',c:'#2f8a72',t:'次に放つまでの間隔が22%縮む',g:'w..w..|ww.ww.|.ww.ww|.ww.ww|ww.ww.|w..w..'},
-  eco:{n:'省魔',c:'#3a6f9a',t:'消費MPが30%減る',g:'..ww..|..ww..|.wwww.|wwwwww|wwwwww|.wwww.'},
+  eco:{n:'省魔',c:'#3a6f9a',t:'この枠の消費MPが半分になる。重ねるほど効く',g:'..ww..|..ww..|.wwww.|wwwwww|wwwwww|.wwww.'},
   echo:{n:'残響',c:'#6a4fb0',t:'終わった場所で、同じ魔法が弱くもう一度起きる',g:'.wwww.|w....w|w.ww.w|w.ww.w|w....w|.wwww.'},
   burn:{n:'延焼',c:'#d1453f',t:'当たった敵が3秒間燃え続ける',g:'..w...|..ww..|.www.w|wwwwww|ww..ww|.wwww.'},
-  drain:{n:'吸魔',c:'#4a3a8a',t:'与えた傷の3%をMPとして取り戻す',g:'w....w|ww..ww|.wwww.|..ww..|......|..ww..'}};
+  drain:{n:'吸魔',c:'#4a3a8a',t:'与えた傷の3%をMPとして取り戻す。1回の詠唱で消費の4割まで',g:'w....w|ww..ww|.wwww.|..ww..|......|..ww..'}};
 /* 拠点の主が使う魔法。王都から近い順。倒すと同じものを落とす。[魔法, 特殊効果...] を発動順に並べる */
 const BOOKS=[
-  [['fire','chain'],['ice']],[['wind','multi']],[['bolt','echo']],[['poison','big']],[['fire','split']],[['lance','rapid']],[['disc','haste']],[['wind','trail'],['fire']],
-  [['vortex','chain'],['poison']],[['ice','eco','multi']],[['orbit','multi']],[['bolt','burn']],[['circle','haste']],[['wind','hit'],['bolt']],[['fire','wild','multi']],[['lance','home','power']],
-  [['disc','trail'],['ice']],[['poison','drain','split']],[['vortex','big','echo']],[['circle','trail'],['fire','multi']],[['orbit','hit'],['fire']],[['bolt','multi','power']],[['lance','split','rapid']],[['ice','wild','big']],
-  [['fire','rapid','burn'],['vortex']],[['disc','multi','home']],[['wind','trail','multi'],['ice']],[['circle','multi','big']],[['poison','trail'],['bolt']],[['vortex','chain','big'],['circle']],[['orbit','trail'],['wind','home']],
-  [['lance','hit','multi'],['ice','big']],[['fire','split','wild','multi']],[['bolt','chain','multi'],['vortex','echo']],[['disc','trail','rapid'],['lance']],[['circle','trail','power'],['disc']],[['ice','split','echo','big']],[['wind','hit','rapid'],['fire','split']]];
+  [['fire','chain'],['ice']],[['wind','multi']],[['bolt','echo']],[['poison','eco']],[['fire','split']],[['lance','rapid']],[['disc','haste']],[['wind','trail'],['fire']],
+  [['vortex','chain'],['poison']],[['ice','eco','multi']],[['orbit','multi']],[['bolt','burn']],[['circle','haste','eco']],[['wind','hit'],['bolt']],[['fire','wild','multi']],[['lance','home','power']],
+  [['disc','trail'],['ice']],[['poison','drain','split']],[['vortex','big','echo']],[['circle','trail'],['fire','multi']],[['orbit','hit'],['fire']],[['bolt','multi','eco']],[['lance','split','rapid']],[['ice','wild','big']],
+  [['fire','rapid','burn'],['vortex']],[['disc','multi','home']],[['wind','trail','multi'],['ice']],[['circle','multi','big','eco']],[['poison','trail'],['bolt']],[['vortex','chain','big'],['circle']],[['orbit','trail'],['wind','home']],
+  [['lance','hit','multi'],['ice','eco']],[['fire','split','wild','multi']],[['bolt','chain','multi'],['vortex','echo']],[['disc','trail','rapid'],['lance']],[['circle','trail','power'],['disc']],[['ice','split','echo','big']],[['wind','hit','rapid'],['fire','split']]];
 const GENS=[[],['ice','vortex','orbit','disc'],['fire','circle','lance','bolt'],['wind','bolt','poison','disc']]; // 敵将が使う魔法の候補
 const PHASE=[[['meteor','big']],[['vortex','chain','big'],['meteor','multi']],[['disc','trail','multi','home'],['meteor']]]; // 魔王の段階ごとの魔法
 const SLOTLV=[1,1,4,9,16],NS=SLOTLV.length,sockets=l=>l<6?2:l<12?3:l<20?4:5,MAXSHOT=260,MAXLV=10;
@@ -243,7 +244,7 @@ const DIFF=[{n:'やさしい',pow:.75,rate:1.4},{n:'ふつう',pow:1,rate:1},{n:
 const RANGE=90,CAPR=46;
 const needXp=l=>Math.round(40+(l-1)*100+l*l*17);
 const hpOf=l=>130+(l-1)*20, mpOf=l=>70+(l-1)*11, powOf=l=>1+(l-1)*.13;
-const hpMul=L=>(1+.2*(L-1))*(1+Math.max(0,L-5)*.36),atkMul=L=>1+.17*(L-1),xpMul=L=>1+.3*(L-1); // 土地のレベルによる敵の強さ
+const hpMul=L=>(1+.17*(L-1))*(1+Math.max(0,L-9)*.26),atkMul=L=>1+.17*(L-1),xpMul=L=>1+.3*(L-1); // 土地のレベルによる敵の強さ
 
 /* ===== 乱数とノイズ ===== */
 const hash=(x,y,s=0)=>{let n=Math.imul(x|0,374761393)^Math.imul(y|0,668265263)^Math.imul(s+7,1274126177);n=Math.imul(n^n>>>13,1274126177);return((n^n>>>16)>>>0)/4294967296};
@@ -699,7 +700,7 @@ let G,hero,byId=new Map(),mode='title',diff=1,speed=1,fx=[],heroField=null,fresh
 const SAVE='madou-kunitori-long-v2';
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 /* 土地のレベルに応じた強さで兵を出す。味方は将軍のレベルに合わせる */
-function spawn(k,f,x,y,o={}){const K=KIND[k],L=o.L||(o.home>=0?LV[o.home]:1),h=k==='hero'?1:k==='lord'&&f&&L<8?hpMul(L)*DIFF[G.d].pow*(.45+L*.07):f===0?1+(hero.lv-1)*.12:hpMul(L)*DIFF[G.d].pow*(o.home>=0&&BASES[o.home][3]?1.3:1),a=k==='hero'?1:f===0?1+(hero.lv-1)*.12:atkMul(L)*DIFF[G.d].pow;
+function spawn(k,f,x,y,o={}){const K=KIND[k],L=o.L||(o.home>=0?LV[o.home]:1),h=k==='hero'?1:k==='lord'&&f&&L<13?hpMul(L)*DIFF[G.d].pow*(.52+L*.04):f===0?1+(hero.lv-1)*.12:hpMul(L)*DIFF[G.d].pow*(o.home>=0&&BASES[o.home][3]?1.3:1),a=k==='hero'?1:f===0?1+(hero.lv-1)*.12:atkMul(L)*DIFF[G.d].pow;
   const u={id:++G.id,k,f,x,y,hp:K.hp*h,mh:K.hp*h,atk:K.atk*a,cd:rnd(0,.5),scan:Math.random()*.3,t:0,dir:1,mv:0,hit:0,slow:0,home:-1,goal:-1,role:'guard',...o,L};
   if(u.book){u.pw=a;u.cds=[rnd(.5,1.5)]}
   G.units.push(u);byId.set(u.id,u);return u}
@@ -777,13 +778,23 @@ function shoot(src,t,k,d,r=0,v=150){G.shots.push({k,x:src.x+src.dir*5,y:src.y-8,
 
 /* ===== 魔法の組み立て ===== */
 const cnt=(r,k)=>{let n=0;for(const q of r)if(q===k)n++;return n};
+/* 1回の詠唱で出る魔法の量。弱くなった分身は弱い分だけ安く数える（連射.75 残響.6 分裂.5） */
+const castWeight=(n,rapid,echo,split)=>n*(1+1.5*rapid)*(1+n*(.6*echo+1.5*split)+n*n*1.8*echo*split);
+/* 魔法1つが、続いている間に撒く回数と、敵に当たる回数の目安。軌跡と起爆の消費MPに使う */
+const TICKS={fire:1,wind:2,ice:1,bolt:1,lance:1,poison:12,vortex:5,disc:6,orbit:13,circle:15,meteor:2},HITS={fire:2,wind:3,ice:3,bolt:4,lance:1,poison:8,vortex:6,disc:5,orbit:6,circle:5,meteor:4};
 const CC=new WeakMap();
 function calc(sl){let q=CC.get(sl);if(!q)CC.set(sl,q=calc0(sl));return q}
 function calc0(sl){const S=SPELL[sl.s],r=sl.r,m=cnt(r,'multi'),b=cnt(r,'big'),p=cnt(r,'power'),e=cnt(r,'echo');
-  return{S,n:1+m,dmg:S.dmg*(1+(sl.lv-1)*.12)*.88**m*(1+.35*p),r:S.r*1.35**b,cd:S.cd*.78**cnt(r,'haste'),mp:S.mp*(1+.25*m+.15*b+.2*p+.25*e+.4*cnt(r,'split')+.7*cnt(r,'rapid')+.3*cnt(r,'wild')+.3*cnt(r,'trail')+.3*cnt(r,'hit'))*.7**cnt(r,'eco'),
+  return{S,n:1+m,dmg:S.dmg*(1+(sl.lv-1)*.12)*.88**m*(1+.35*p),r:S.r*1.35**b,cd:S.cd*.78**cnt(r,'haste'),mp:S.mp*(1+.15*b+.2*p)*.5**cnt(r,'eco'),
+    w:castWeight(1+m,cnt(r,'rapid'),e,cnt(r,'split')),
     chain:r.includes('chain')||r.includes('trail')&&(sl.s==='ice'||sl.s==='bolt'),trail:r.includes('trail'),hit:r.includes('hit'),split:cnt(r,'split'),rapid:cnt(r,'rapid'),home:cnt(r,'home'),wild:cnt(r,'wild'),echo:e,burn:cnt(r,'burn'),drain:cnt(r,'drain')}}
 const linked=(b,i)=>i>0&&!!b[i].s&&!!b[i-1].s&&b[i-1].r.some(k=>LINK.includes(k)); // 前の枠から連鎖して発動する枠か
-function total(b,i){const q=calc(b[i]);let mp=q.mp,cd=q.cd;for(let j=i+1;j<b.length&&linked(b,j);j++){const c=calc(b[j]);mp+=c.mp;cd+=c.cd*.5}return{mp,cd}}
+/* iから始まる連鎖の合計。shareは枠ごとの消費MP。発動数が掛け算で増えるので、後ろの枠ほど高くつく */
+function total(b,i){let mp=0,cd=0,k=1;const share=[];
+  for(let j=i;j<b.length&&(j===i||linked(b,j));j++){const q=calc(b[j]),id=b[j].s;k*=q.w;share[j]=k*(q.mp+6*q.wild);mp+=share[j];cd+=q.cd*(j===i?1:.5);
+    k*=(q.chain?1:0)+(q.trail&&id!=='ice'&&id!=='bolt'?.55*TICKS[id]:0)+(q.hit?.6*HITS[id]:0)}
+  return{mp,cd,share}}
+const mpText=v=>v>9999?'9999以上':String(Math.ceil(v));
 const heroBook=()=>hero.book.map((sl,i)=>({s:hero.lv>=SLOTLV[i]&&!sl.off?sl.s:null,r:sl.r.slice(0,sockets(hero.lv)).filter(Boolean),lv:hero.sp[sl.s]||1}));
 const STRONG={lord:1,gen:1,dragon:1,maou:1};
 function cast(dt){
@@ -797,7 +808,7 @@ function cast(dt){
     if(!worth&&q.mp>=14&&heads.some(o=>o.mp<14&&h.mp>=o.mp))continue; // 弱い敵1体に大技を使わない
     if(b[q.i].s==='ice'&&dist(near,h)>calc(b[q.i]).r||b[q.i].s==='orbit'&&dist(near,h)>55)continue;
     h.mp-=q.mp;h.cds[q.i]=q.cd;h.gap=.25;h.castT=.2;snd(b[q.i].s);
-    emit({b,i:q.i,f:0,sid:h.id,sk:'hero',p:powOf(h.lv),m:1},h.x,h.y,{head:1});return}
+    emit({b,i:q.i,f:0,sid:h.id,sk:'hero',p:powOf(h.lv),m:1,back:{v:q.mp*.4}},h.x,h.y,{head:1});return}
   if(poor&&h.fcd<=0){h.fcd=.9;snd('free');shoot(h,near,'free',7*powOf(h.lv),0,190)}}
 /* 魔法1つを(x,y)から放つ。敵も味方もここを通る */
 function emit(c,x,y,o={}){
@@ -832,12 +843,12 @@ function emit(c,x,y,o={}){
       put({x:X,y:Y,life:w+n*.1,full:w+n*.1,tk:0})}}}
 /* あとで発動するもの。上限を超えた分は捨てる */
 const later=s=>{if(G.shots.length<MAXSHOT+60&&(!s.c.f||G.fs<=70)&&s.c.i<s.c.b.length&&s.c.b[s.c.i].s)G.shots.push({k:'wait',...s})};
-const nextOf=(c,m)=>({b:c.b,i:c.i+1,f:c.f,sid:c.sid,sk:c.sk,p:c.p,m:c.m*m});
+const nextOf=(c,m)=>({b:c.b,i:c.i+1,f:c.f,sid:c.sid,sk:c.sk,p:c.p,m:c.m*m,back:c.back});
 /* 当てる */
 function strike(u,d,c,q){const src=byId.get(c.sid)||{f:c.f,k:c.sk};hurt(u,d,src);
   if(q.burn){u.bt=3;u.bd=Math.max(u.bd||0,d*.15*q.burn);u.bs=c.sid;u.bf=c.f}
   if(q.hit&&(q.S.life?Math.random()<.5:1))later({x:u.x,y:u.y,skip:u.id,life:.08,c:nextOf(c,.6)});
-  if(q.drain&&c.sk==='hero'&&!(hero.down>0))hero.mp=Math.min(hero.mm,hero.mp+Math.min(1.5,d*.03)*q.drain)}
+  if(q.drain&&c.back&&c.back.v>0&&!(hero.down>0)){const g=Math.min(c.back.v,Math.min(1.5,d*.03)*q.drain);c.back.v-=g;hero.mp=Math.min(hero.mm,hero.mp+g)}}
 /* 終わった場所から、残響と次の枠の魔法を起こす */
 function ended(c,x,y,skip){const q=calc(c.b[c.i]);
   if(!c.e)for(let i=0;i<q.echo;i++)later({x,y,life:.35*(i+1),c:{...c,e:1,rp:1,m:c.m*.6}});
@@ -973,7 +984,7 @@ function tick(dt){
   if(h.down>0){h.down-=dt;if(h.down<=0){h.down=0;let i=0;for(let j=G.hist.length-1;j>=0;j--)if(G.bases[G.hist[j]].f===0){i=G.hist[j];break}h.x=bx(i);h.y=by(i)+10;h.hp=h.mh*.5;h.mp=Math.max(h.mp,h.mm*.4);fx.push({k:'ring',x:h.x,y:h.y,r:44,c:'#7ff0e4',t:0,d:.7})}}
   else{
     h.rest=0;G.bases.forEach((b,i)=>{if(b.f===0&&Math.hypot(h.x-bx(i),h.y-by(i))<CAPR){h.rest=1;addHist(i)}});
-    h.mp=Math.min(h.mm,h.mp+h.mm*.012*dt);pickup();
+    h.mp=Math.min(h.mm,h.mp+h.mm*.016*dt);pickup();
     if(h.rest){h.hp=Math.min(h.mh,h.hp+h.mh*.06*dt);h.mp=Math.min(h.mm,h.mp+h.mm*.08*dt);if((h.hp<h.mh||h.mp<h.mm)&&Math.random()<dt*7)fx.push({k:'dot',x:h.x+rnd(-8,8),y:h.y,vx:0,vy:-22,c:h.hp<h.mh&&Math.random()<.5?'#8df07a':'#7fc8ff',t:0,d:.7,r:2})}
     if(h.dest&&heroField){const d=Math.hypot(h.dest.x-h.x,h.dest.y-h.y);if(d<2)h.dest=null;
       else{const ox=h.x,oy=h.y;if(d<150&&clear(h.x,h.y,h.dest.x,h.dest.y)||heroField[(h.y>>4)*W+(h.x>>4)]<.1)step(h,h.dest.x,h.dest.y,dt);else follow(h,heroField,dt);
@@ -1078,22 +1089,24 @@ const icon=(id,c=document.createElement('canvas'))=>{c.width=c.height=12;if(id)c
 SLOTLV.forEach((_,i)=>$('sp'+i).onclick=()=>openBook(i));
 let spKey='';
 function drawSpells(){const h=hero,b=heroBook(),key=JSON.stringify([b,h.lv,fresh]);
-  if(key!==spKey){spKey=key;b.forEach((sl,i)=>{const e=$('sp'+i),lock=h.lv<SLOTLV[i],raw=h.book[i],ln=linked(b,i);icon(raw.s,e.children[0]);e.disabled=lock;e.setAttribute('aria-pressed',raw.off?'false':'true');e.classList.toggle('link',ln);e.classList.toggle('new',fresh&&!lock);
-    e.children[1].textContent=lock?`Lv${SLOTLV[i]}で開放`:!raw.s?'空き':raw.off?'休み中':ln?SPELL[raw.s].n:`${SPELL[raw.s].n} ${Math.round(total(b,i).mp)}`;e.children[2].replaceChildren(...(raw.s&&!lock?sl.r.map(r=>icon(r)):[]))})}
+  if(key!==spKey){spKey=key;b.forEach((sl,i)=>{const e=$('sp'+i),lock=h.lv<SLOTLV[i],raw=h.book[i],ln=linked(b,i);icon(raw.s,e.children[0]);e.disabled=lock;e.setAttribute('aria-pressed',raw.off?'false':'true');e.classList.toggle('link',ln);e.classList.toggle('lack',!lock&&!!sl.s&&!ln&&total(b,i).mp>h.mm);e.classList.toggle('new',fresh&&!lock);
+    e.children[1].textContent=lock?`Lv${SLOTLV[i]}で開放`:!raw.s?'空き':raw.off?'休み中':ln?SPELL[raw.s].n:total(b,i).mp>h.mm?'MP不足':`${SPELL[raw.s].n} ${mpText(total(b,i).mp)}`;e.children[2].replaceChildren(...(raw.s&&!lock?sl.r.map(r=>icon(r)):[]))})}
   b.forEach((sl,i)=>$('sp'+i).children[3].style.height=sl.s&&!linked(b,i)?clamp(h.cds[i]/total(b,i).cd,0,1)*100+'%':0)}
 /* 組み立て画面 */
 let sel={i:0,c:-1}; // c: -1は魔法、0以上は特殊効果の枠
 function openBook(i){if(mode!=='play'||hero.lv<SLOTLV[i])return;const sl=hero.book[i],e=sl.r.slice(0,sockets(hero.lv)).indexOf(null),spare=Object.keys(hero.ru).some(k=>spareRune(k)>0);sel={i,c:sl.s&&e>=0&&spare?e:-1};fresh=false;setMode('book');showBook()}
 const spareRune=k=>(hero.ru[k]||0)-hero.book.reduce((n,b)=>n+cnt(b.r,k),0);
 function el(tag,cls,...kids){const e=document.createElement(tag);if(cls)e.className=cls;e.append(...kids);return e}
-function showBook(){const h=hero,b=heroBook(),ns=sockets(h.lv),rows=[];
+function showBook(){const h=hero,b=heroBook(),ns=sockets(h.lv),rows=[],cost=[];let tot=null;
+  b.forEach((sl,i)=>{if(sl.s&&!linked(b,i)){const t=total(b,i);t.share.forEach((v,j)=>cost[j]=[v,t])}});
   h.book.forEach((sl,i)=>{if(h.lv<SLOTLV[i]){const r=el('div','row off',el('span','',`${i+1}番目の枠はLv${SLOTLV[i]}で開放`));rows.push(r);return}
     const ln=linked(b,i);if(ln)rows.push(el('div','lk',b[i-1].r.includes('chain')?'▼ 終わった場所から発動':b[i-1].r.includes('hit')?'▼ 当たるたびに発動':'▼ 続いている間に発動'));
     const r=el('div','row'+(ns>4?' many':'')+(sel.i===i?' on':'')+(sl.off?' off':'')),mk=(c,id,name)=>{const e=el('button',c<0?'cell':'cell rune',id?icon(id):'＋');e.setAttribute('aria-pressed',sel.i===i&&sel.c===c);e.setAttribute('aria-label',`${i+1}番目の枠 ${name}`);e.onclick=()=>{sel={i,c};showBook()};return e};
     r.append(mk(-1,sl.s,sl.s?SPELL[sl.s].n:'魔法なし'));for(let j=0;j<ns;j++)r.append(mk(j,sl.r[j],sl.r[j]?RUNE[sl.r[j]].n:'特殊効果なし'));
     const q=sl.s&&calc({s:sl.s,r:sl.r.slice(0,ns).filter(Boolean),lv:h.sp[sl.s]});
-    r.append(el('span','',sl.s?el('b','',SPELL[sl.s].n):'空き',sl.s?(sl.off?'休み中':`Lv${h.sp[sl.s]}`):''));
-    if(sel.i===i)$('info').textContent=!q?'魔法を入れると使えるようになります':sl.off?'この枠は休み中です':`威力${Math.round(q.dmg*powOf(h.lv))}${q.n>1?' ×'+q.n:''}　`+(ln?'前の枠から発動':`MP${Math.round(total(b,i).mp)}　間隔${total(b,i).cd.toFixed(1)}秒`);
+    r.append(el('span','',sl.s?el('b','',SPELL[sl.s].n):'空き',sl.s?(sl.off?'休み中':`MP${mpText(cost[i][0])}`):''));
+    if(sel.i===i){tot=q&&!sl.off?cost[i][1]:null;const lack=!!tot&&tot.mp>h.mm;$('info').classList.toggle('lack',lack);
+      $('info').textContent=!q?'魔法を入れると使えるようになります':sl.off?'この枠は休み中です':(lack?'唱えられません　':`威力${Math.round(q.dmg*powOf(h.lv))}　間隔${tot.cd.toFixed(1)}秒　`)+`合計MP${mpText(tot.mp)}／最大${h.mm}`}
     rows.push(r)});
   $('rows').replaceChildren(...rows);
   const cur=h.book[sel.i],list=[];$('bUp').disabled=!sel.i;$('bOff').textContent=cur.off?'この枠を使う':'この枠を休ませる';$('bOff').disabled=!cur.s;
@@ -1195,7 +1208,7 @@ function frame(now){
     if(hold){holdT-=dt;if(holdT<=0){holdT=.12;go()}}
     hudT-=dt;if(hudT<=0&&mode==='play'){hudT=.1;hud()}saveT-=dt;if(saveT<=0){saveT=8;save()}}
   draw(now,mode==='play'||mode==='title'?dt:0);requestAnimationFrame(frame)}
-window.game={SPELL,RUNE,BASES,LV,LORD,EDGE,DEMON,T,openBook,emit,spareRune,sockets,SLOTLV,NS,importCode,exportCode,capture,fieldOf,dijkstra,walkCost,setDest,tick,get act(){return ACT.length},get hits(){return hitN},get G(){return G},get hero(){return hero},get mode(){return mode}};
+window.game={SPELL,RUNE,BASES,LV,LORD,EDGE,DEMON,T,openBook,emit,spareRune,sockets,SLOTLV,NS,total,heroBook,importCode,exportCode,capture,fieldOf,dijkstra,walkCost,setDest,tick,get act(){return ACT.length},get hits(){return hitN},get G(){return G},get hero(){return hero},get mode(){return mode}};
 newGame(diff);setMode('title');requestAnimationFrame(frame);
 }
 </script>
