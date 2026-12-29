@@ -329,7 +329,7 @@ const reach=n=>ROAD[n]<1e8;
 function snap(x,y){x=clamp(x>>4,0,W-1);y=clamp(y>>4,0,H-1);if(reach(y*W+x))return[x,y];
   let b=null,bd=1e9;for(let r=1;r<14&&!b;r++)for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){const X=x+i,Y=y+j;if(X<0||Y<0||X>=W||Y>=H||!reach(Y*W+X))continue;const d=i*i+j*j;if(d<bd){bd=d;b=[X,Y]}}
   return b||[BASES[0][1],BASES[0][2]]}
-const bx=i=>BASES[i][1]*TS+8,by=i=>BASES[i][2]*TS+8,cyOf=i=>by(i)-36; // byは門前、cyOfは建物の中央
+const bx=i=>BASES[i][1]*TS+8,by=i=>BASES[i][2]*TS+8,cyOf=i=>by(i)-29; // byは門前、cyOfは建物の中央
 
 /* モンスターの巣 */
 const RD=new Float32Array(W*H).fill(99); // 道までのマス数
