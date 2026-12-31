@@ -81,7 +81,7 @@ dt{color:var(--red);white-space:nowrap}dd{margin:0}
 #place{position:absolute;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100vw - 16px))}
 #place .panel{display:flex;align-items:center;gap:10px;padding:8px 12px;min-height:60px;font-size:15px;line-height:1.35}#pText{flex:1}#pGold{color:#7a4a12;white-space:nowrap}#pPic canvas{height:38px;width:34px;object-fit:contain;display:block}
 #place .go{min-height:52px;margin-top:6px;background:var(--paper2);border:3px solid var(--ink);font-size:14px;padding:0 4px}#place .go.main{background:var(--red);color:#fff;font-size:16px;flex:1.3}
-#fort{padding:8px}#fort .box{width:min(520px,100%);max-height:calc(100dvh - 16px);overflow:auto;padding:12px;margin:auto}#fort h2{font-size:22px;margin:0;flex:1}.nav{align-items:center}#fort .nav button{flex:none;width:48px;height:44px;background:var(--paper2);border:2px solid var(--ink)}
+#fort{padding:8px}#fort .box{width:min(520px,100%);max-height:calc(100dvh - 16px);overflow:auto;padding:12px;margin:auto}#fort h2{font-size:22px;margin:0;flex:1}
 #fort p{font-size:14px;margin:4px 0 8px;line-height:1.4}#fSlots{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:5px;margin-bottom:8px;max-height:36dvh;overflow:auto;padding:4px;touch-action:pan-y}
 #fSlots button{height:78px;padding:2px;background:#fff8e2;border:2px solid var(--ink);font-size:12px;line-height:1.25}#fSlots button[aria-pressed=true]{outline:3px solid var(--red)}#fSlots .br{background:#e2b0a0}#fSlots canvas,#fList canvas{height:40px;width:40px;object-fit:contain;display:block;margin:0 auto}
 #fList{border:2px solid var(--ink);background:#fff8e2}#fList button{display:flex;width:100%;align-items:center;gap:8px;min-height:52px;padding:4px 8px;background:none;border:0;border-bottom:1px solid #c9b48a;text-align:left;font-size:13px;line-height:1.3}#fList button:disabled{opacity:.45}#fList canvas{flex:none;margin:0}#fList span{flex:1}#fList b{font-weight:400;font-size:15px}#fList em{font-style:normal;color:var(--red);font-size:15px;white-space:nowrap}
@@ -156,7 +156,7 @@ dt{color:var(--red);white-space:nowrap}dd{margin:0}
 </div>
 <div id="fort" class="over" hidden>
   <div class="box panel">
-    <div class="two nav"><button id="fPrev" aria-label="前の拠点">◀</button><h2 id="fName"></h2><button id="fNext" aria-label="次の拠点">▶</button></div>
+    <h2>防衛施設</h2>
     <p id="fSub"></p>
     <div id="fSlots"></div>
     <div id="fList"></div>
@@ -189,7 +189,7 @@ dt{color:var(--red);white-space:nowrap}dd{margin:0}
       <dt>魔法</dt><dd>下のボタンで組み立て画面を開きます。その間、戦いは止まります。</dd>
       <dt>入手</dt><dd>拠点の主や敵将を倒すと、使っていた魔法と特殊効果を落とします。近づくと拾えます。</dd>
       <dt>連鎖</dt><dd>赤い効果（連鎖・軌跡・起爆）を付けると、次の枠の魔法が続いて発動します。</dd>
-      <dt>回復</dt><dd>自国の城や街に入ると、HPとMPが徐々に回復します。</dd>
+      <dt>回復</dt><dd>自国の城や街、野営地の円に入ると、HPとMPが徐々に回復します。</dd>
       <dt>占領</dt><dd>守備兵を倒し、敵拠点の円の中に留まると自国領になります。</dd>
       <dt>味方兵</dt><dd>拠点から自動で出陣し、将軍に近い敵拠点を攻めます。</dd>
       <dt>復活</dt><dd>倒れると、最後に立ち寄った自国の拠点から再開します。攻められている拠点は避けます。王都は奪われません。</dd>
@@ -247,13 +247,15 @@ const KIND={ // 体力, 攻撃, 射程, 攻撃間隔, 速さ, 索敵, 経験値
   fcan:{hp:260,atk:20,rng:96,cd:2.4,spd:0,see:0,xp:0},
   ffro:{hp:280,atk:6,rng:72,cd:3,spd:0,see:0,xp:0},
   fwal:{hp:950,atk:0,rng:0,cd:1,spd:0,see:0,xp:0},
-  fhea:{hp:240,atk:0,rng:78,cd:2,spd:0,see:0,xp:0}};
+  fhea:{hp:240,atk:0,rng:78,cd:2,spd:0,see:0,xp:0},
+  fcam:{hp:260,atk:0,rng:46,cd:1,spd:0,see:0,xp:0}};
 const FORT={ // 名前, 基本の値段, 説明
   fbow:{n:'矢倉',c:60,t:'近くの敵を矢で素早く射る'},
   fcan:{n:'砲台',c:110,t:'遅いが、広い範囲をまとめて撃つ'},
   ffro:{n:'氷晶塔',c:100,t:'周りの敵を凍らせ、動きを遅くする'},
   fwal:{n:'防壁',c:40,t:'とても頑丈。敵を引きつける'},
-  fhea:{n:'癒しの泉',c:120,t:'将軍・味方兵・施設を回復する'}};
+  fhea:{n:'癒しの泉',c:120,t:'将軍・味方兵・施設のHPを少しずつ回復する'},
+  fcam:{n:'野営地',c:150,t:'将軍が円の中にいると、拠点と同じ速さでHPとMPが回復する'}};
 /* FORTCAPは施設の総数の上限（今は制限なし）。PAYT秒ごとに資金が入る。BUILDT秒かけて建てる */
 const FORTCAP=Infinity,BUILDT=10,MAXFORT=5,PAYT=20;
 /* 旧セーブの施設の位置 */
@@ -706,6 +708,19 @@ CCCCCCCCC
 aaaaaaaaa
 aAaaaAaaa
 AAAAAAAAA`),
+fcam:`.......bb...........
+......bCCb..........
+.....bCCCCb.........
+....bCLCCDCb........
+....CCLCCDDC........
+...bCLCCCCDDb.......
+...CCLCkkCDDC.......
+..bCLCCkkCCDDb..y...
+..CCLCkkkkCDDC..yo..
+.bCLCCkkkkCCDDb.oyo.
+.CCLCkkkkkkCDDC.oyo.
+bCLCCkkkkkkCCDDbroor
+CCCCCkkkkkkCCCCCbBbB`,
 fhea:sym(`......w
 .....ww
 ....w.m
@@ -1279,7 +1294,8 @@ function runWork(u,dt){const j=u.job,d=Math.hypot(j.x-u.x,j.y-u.y);
   let F=WF.get(u.id);if(!F)WF.set(u.id,F=dijkstra(j.x>>4,j.y>>4,walkCost,1e9,(u.y>>4)*W+(u.x>>4)));
   const ox=u.x,oy=u.y;if(F[(u.y>>4)*W+(u.x>>4)]<.1||d<60&&clear(u.x,u.y,j.x,j.y))step(u,j.x,j.y,dt);else follow(u,F,dt);
   j.s=Math.hypot(u.x-ox,u.y-oy)<.05?(j.s||0)+dt:0;if(j.s>5){u.hp=-1;WF.delete(u.id);G.gold+=j.c;say('工作兵が道に迷って引き返した。資金は戻りました')}}
-function runFort(u,dt){u.cd-=dt;if(u.cd>0||u.k==='fwal')return;const K=KIND[u.k],r=K.rng*(1+.05*(u.flv-1));
+const campR=q=>KIND.fcam.rng*(1+.05*(q.lv-1)); // 野営地の届く距離
+function runFort(u,dt){u.cd-=dt;if(u.cd>0||u.k==='fwal'||u.k==='fcam')return;const K=KIND[u.k],r=K.rng*(1+.05*(u.flv-1));
   if(u.k==='fhea'){u.cd=K.cd;let n=0;for(const e of ACT)if(e.f===0&&alive(e)&&e.hp<e.mh&&Math.hypot(e.x-u.x,e.y-u.y)<=r){e.hp=Math.min(e.mh,e.hp+e.mh*(e.role==='fort'?.03:.05)*(1+.25*(u.flv-1)));n++;fx.push({k:'dot',x:e.x,y:e.y-6,vx:0,vy:-18,c:'#8df07a',t:0,d:.6,r:2})}
     if(n)fx.push({k:'ring',x:u.x,y:u.y,r,c:'#8df07a',t:0,d:.5});return}
   const es=around(u.x,u.y,r,0);if(!es.length){u.cd=.2;return}u.cd=K.cd;
@@ -1371,9 +1387,9 @@ function tick(dt){
   if(h.down>0){h.down-=dt;if(h.down<=0){h.down=0;let i=0;for(let j=G.hist.length-1;j>=0;j--)if(safeBase(G.hist[j])){i=G.hist[j];break}
     if(!safeBase(i))i=Math.max(0,G.bases.findIndex((_,j)=>safeBase(j)));if(!safeBase(i))h.inv=6;h.x=bx(i);h.y=by(i)+10;h.hp=h.mh*.5;h.inv=Math.max(3,h.inv||0);h.mp=Math.max(h.mp,h.mm*.4);fx.push({k:'ring',x:h.x,y:h.y,r:44,c:'#7ff0e4',t:0,d:.7})}}
   else{
-    if(h.inv>0)h.inv-=dt;h.rest=0;G.bases.forEach((b,i)=>{if(b.f===0&&inBase(i,h.x,h.y)){h.rest=1;addHist(i)}});
+    if(h.inv>0)h.inv-=dt;h.rest=0;G.bases.forEach((b,i)=>{if(b.f===0&&inBase(i,h.x,h.y)){h.rest=1;addHist(i)}});for(const q of G.forts)if(q.k==='fcam'&&!q.br&&Math.hypot(q.x-h.x,q.y-h.y)<campR(q))h.rest=Math.max(h.rest,1+.25*(q.lv-1)); // restは回復の速さ
     h.mp=Math.min(h.mm,h.mp+h.mm*.016*dt);pickup();
-    if(h.rest){h.hp=Math.min(h.mh,h.hp+h.mh*.06*dt);h.mp=Math.min(h.mm,h.mp+h.mm*.08*dt);if((h.hp<h.mh||h.mp<h.mm)&&Math.random()<dt*7)fx.push({k:'dot',x:h.x+rnd(-8,8),y:h.y,vx:0,vy:-22,c:h.hp<h.mh&&Math.random()<.5?'#8df07a':'#7fc8ff',t:0,d:.7,r:2})}
+    if(h.rest){h.hp=Math.min(h.mh,h.hp+h.mh*.06*h.rest*dt);h.mp=Math.min(h.mm,h.mp+h.mm*.08*h.rest*dt);if((h.hp<h.mh||h.mp<h.mm)&&Math.random()<dt*7)fx.push({k:'dot',x:h.x+rnd(-8,8),y:h.y,vx:0,vy:-22,c:h.hp<h.mh&&Math.random()<.5?'#8df07a':'#7fc8ff',t:0,d:.7,r:2})}
     if(h.dest&&heroField){const d=Math.hypot(h.dest.x-h.x,h.dest.y-h.y);if(d<2)h.dest=null;
       else{const ox=h.x,oy=h.y;if(d<150&&clear(h.x,h.y,h.dest.x,h.dest.y)||heroField[(h.y>>4)*W+(h.x>>4)]<.1)step(h,h.dest.x,h.dest.y,dt);else follow(h,heroField,dt);
         if(Math.hypot(h.x-ox,h.y-oy)<.05){h.stk=(h.stk||0)+dt;if(h.stk>.6){h.dest=null;h.stk=0}}else h.stk=0}}
@@ -1448,6 +1464,7 @@ function draw(now,dt){
   /* 自分の魔法は兵の下、敵の魔法は上に描く */
   {let n=0;for(const s of G.shots)if(s.c&&!s.c.f&&(SPELL[s.k]?.life?n++<36:1))drawZone(s,now,ring);for(const s of G.shots)if(s.c&&!s.c.f)drawSpell(s,now,R,ring)}
   if(mode==='place')drawPlace(vw,vh,ring,R);
+  if(mode!=='title')for(const q of G.forts)if(q.k==='fcam'&&!q.br&&see(q.x,q.y,80))ring(q.x,q.y,campR(q),'#8df07a',1.5,[5,4]);
   /* 壊れた施設と、建てる予定の場所 */
   const ghost=(k,x,y,a)=>{const p=sprite(k,0);cx.globalAlpha=a;cx.drawImage(p,Math.round(x-p.width/2),Math.round(y-p.height+4));cx.globalAlpha=1};
   if(mode!=='title'){for(const q of G.forts)if(q.br&&see(q.x,q.y)){ghost(q.k,q.x,q.y,.3);ring(q.x,q.y-3,9,'#ff5a4a',1,[3,3])}
@@ -1563,35 +1580,35 @@ function showMap(){const c=$('big'),g=c.getContext('2d');c.width=W*3;c.height=H*
   $('mName').textContent=b?`${BASES[i][0]}　${NATION[b.f].n}${b.f?`　Lv${LV[i]}`:attacked(i)?'　攻められています！':''}`:N?`${LAIRN[N.lair]}　Lv${Math.round(N.L)}`:hit.length?`攻められています: ${hit.map(k=>BASES[k][0]).join('、')}`:'行き先を選んでください';
   const known=b&&b.f&&LORD[i].map(([s,...r])=>SPELL[s].n+(r.length?`（${r.map(rname).join('・')}）`:'')).join('→');
   $('mSub').textContent=b?(b.f?`主の魔法: ${known}`:`${danger()?'敵が近くにいる間はワープできません':'ワープできます'}　収入${income(i)}　施設${G.forts.filter(q=>q.b===i).length}`):N?(N.lair==='den'?'魔物が次々に湧きます。レベル上げ向き':'倒すと魔法と特殊効果を落とします。2分ほどで戻ってきます'):'■拠点（自国へはワープ可）　緑▲: 魔物の巣　桃▲: 強い魔物　点線: 敵が攻めてくる道';
-  $('bWarp').disabled=!b||b.f!==0||danger();$('bGo').disabled=!p;$('bMFort').disabled=!b||b.f!==0}
+  $('bWarp').disabled=!b||b.f!==0||danger();$('bGo').disabled=!p;}
 $('big').onclick=e=>{const r=$('big').getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;let k=-1,bd=20;const at=(X,Y,i)=>{const d=Math.hypot(X-x,Y-y);if(d<bd){bd=d;k=i}};
   BASES.forEach((q,i)=>at(q[1],q[2],i));for(let i=0;i<LAIRS;i++)at(NEST[i].x/16,NEST[i].y/16,NB+i);mapSel=k;showMap()};
 $('bWarp').onclick=()=>{const i=mapSel,h=hero;if(i<0||i>=NB||G.bases[i].f||danger())return;h.x=bx(i);h.y=by(i)+12;h.dest=null;addHist(i);fx.push({k:'ring',x:h.x,y:h.y,r:50,c:'#7ff0e4',t:0,d:.7});setMode('play');snd('lv');save()};
 $('bGo').onclick=()=>{const i=mapSel;if(i<0)return;setMode('play');const N=i>=NB&&NEST[i-NB];if(N){setDest(N.x,N.y);say(`${LAIRN[N.lair]}へ向かいます`)}else{setDest(bx(i),by(i)+8);say(`${BASES[i][0]}へ向かいます`)}};
 $('bMap').onclick=()=>setMode('play');
 /* 防衛施設の画面 */
-let fSel={i:0,id:0}; // idが0なら新しく建てる
-function openFort(i,id=0){if(!['play','map','place'].includes(mode)||hero.down>0)return;if(i===undefined){i=0;G.bases.forEach((b,k)=>{if(!b.f&&near2(k,hero.x,hero.y)<near2(i,hero.x,hero.y))i=k})}
-  fSel={i,id};setMode('fort');showFort()}
+let fSel={x:0,y:0,id:0}; // x,yは画面の中心にする場所。idが0なら新しく建てる
+function openFort(x=hero.x,y=hero.y,id=0){if(!['play','map','place'].includes(mode)||hero.down>0)return;fSel={x,y,id};setMode('fort');showFort()}
 const pic=k=>{const s=sprite(k,0),c=mk(s.width,s.height);c.getContext('2d').drawImage(s,0,0);return c};
-function showFort(){const i=fSel.i,own=G.forts.filter(q=>q.b===i),q=own.find(q=>q.id===fSel.id),act=[],n=G.units.filter(u=>u.role==='work'&&u.home===i&&u.hp>0).length;if(!q)fSel.id=0;
-  $('fName').textContent=BASES[i][0];$('fSub').textContent=`資金 ${Math.floor(G.gold)}　収入 ${income(i)}／${PAYT}秒　施設 ${own.length}${n?`　建設中 ${n}`:''}${attacked(i)?'　攻められています！':''}`;
+const SHOWN=40; // 一覧に出す数。壊れたもの、近いものが先
+function showFort(){const far=q=>Math.hypot(q.x-fSel.x,q.y-fSel.y)+(q.br?-1e6:0)+(q.id===fSel.id?-1e7:0),q=fortOf(fSel.id),own=[...G.forts].sort((a,b)=>far(a)-far(b)).slice(0,SHOWN),act=[],n=G.units.filter(u=>u.role==='work'&&u.hp>0).length,L=Math.min(...G.bases.map((b,i)=>b.f?99:FL[i]));if(!q)fSel.id=0;
+  const bad=G.forts.filter(q=>q.br).length;$('fSub').textContent=`資金 ${Math.floor(G.gold)}　収入 ${incomeAll()}／${PAYT}秒　施設 ${G.forts.length}${bad?`（壊れた施設 ${bad}）`:''}${n?`　建設中 ${n}`:''}${G.forts.length>SHOWN?`　近い${SHOWN}個を表示`:''}`;
   const cell=(id,cls,...kids)=>{const e=el('button',cls,...kids);e.setAttribute('aria-pressed',id===fSel.id);e.onclick=()=>{fSel.id=id;showFort()};return e};
   $('fSlots').replaceChildren(cell(0,'','＋',el('br'),'新しく建てる'),...own.map(f=>{const u=fortUnit(f);return cell(f.id,f.br?'br':'',pic(f.k),`${FORT[f.k].n} Lv${f.lv}`,el('br'),f.br?'壊れています':`体力${pct(u?u.hp/u.mh:0)}`)}));
   const row=(k,name,sub,cost,fn,gain)=>{const e=el('button','',pic(k),el('span','',el('b','',name),el('br'),sub),el('em','',gain==='from'?`資金${cost}〜`:gain?`+${cost}`:`資金${cost}`));e.disabled=gain!==1&&G.gold<cost;e.onclick=()=>{fn();if(mode==='fort'){snd2('get');save();showFort()}};act.push(e)};
-  if(!q)for(const k in FORT)row(k,FORT[k].n,FORT[k].t,round5(FORT[k].c*(1+FL[i]*.08)),()=>openPlace(k,i),'from');
+  if(!q)for(const k in FORT)row(k,FORT[k].n,FORT[k].t,round5(FORT[k].c*(1+L*.08)),()=>openPlace(k),'from');
   else{if(q.br)row(q.k,`${FORT[q.k].n}を修理する`,'元のレベルのまま、すぐに建て直す',fixCost(q),()=>fixFort(q));
-    else if(q.lv<MAXFORT)row(q.k,`${FORT[q.k].n}をLv${q.lv+1}にする`,`${FORT[q.k].t}。${q.k==='fhea'?'回復量と体力':q.k==='fwal'?'体力':'威力と体力'}が上がる`,upCost(q),()=>upFort(q));
-    row(q.k,'場所を見る','建てる場所を選ぶ画面で表示する',0,()=>openPlace(q.k,i,q),1);act[act.length-1].lastChild.textContent='';
+    else if(q.lv<MAXFORT)row(q.k,`${FORT[q.k].n}をLv${q.lv+1}にする`,`${FORT[q.k].t}。${q.k==='fhea'||q.k==='fcam'?'回復の速さと体力':q.k==='fwal'?'体力':'威力と体力'}が上がる`,upCost(q),()=>upFort(q));
+    row(q.k,'場所を見る','建てる場所を選ぶ画面で表示する',0,()=>openPlace(q.k,q),1);act[act.length-1].lastChild.textContent='';
     row(q.k,'取り壊す',q.br?'跡を片付ける':'片付けて、資金の一部を取り戻す',sellOf(q),()=>dropFort(q),1)}
   $('fList').replaceChildren(...act)}
 /* 建てる場所を選ぶ画面。ゲームは止まっている */
 const view={x:0,y:0};let plan={k:'fbow',x:0,y:0,q:null},drag=null;
-function openPlace(k,i,at){view.x=at?at.x:bx(i);view.y=at?at.y:by(i);plan={k,i,x:0,y:0,q:null};setMode('place');showPlace()}
+function openPlace(k,at=fSel){view.x=at.x;view.y=at.y;plan={k,x:0,y:0,q:null};setMode('place');showPlace()}
 function showPlace(note){dirty=true;const q=plan.q,F=FORT[plan.k];$('pPic').replaceChildren(pic(plan.k));
-  $('pText').textContent=note||(!q?`${F.n}を建てる場所をタップ。ドラッグで地図を動かせます`:q.no?q.no:`${F.n}　資金${q.cost}　${BASES[q.b][0]}から歩いて約${Math.round(q.d*16/KIND.worker.spd/5+.5)*5}秒${q.foe>1.5?'　敵地に近く割高':''}`);
+  $('pText').textContent=note||(!q?`${F.n}を建てる場所をタップ。最寄りの拠点から工作兵が向かいます`:q.no?q.no:`${F.n}　資金${q.cost}　${BASES[q.b][0]}から歩いて約${Math.round(q.d*16/KIND.worker.spd/5+.5)*5}秒${q.foe>1.5?'　敵地に近く割高':''}`);
   $('pGold').textContent=`資金 ${Math.floor(G.gold)}`;$('pText').className=q&&(q.no||q.cost>G.gold)&&!note?'lack':'';$('bPlace').disabled=!q||!!q.no||q.cost>G.gold;$('bPlace').textContent=q&&!q.no&&q.cost>G.gold?'資金が足りません':'ここに建てる'}
-function pickSpot(px,py){const x=Math.round(cam.x+px*dpr/S),y=Math.round(cam.y+py*dpr/S),f=G.forts.find(q=>Math.abs(q.x-x)<11&&y>q.y-20&&y<q.y+7);if(f){openFort(f.b,f.id);return}
+function pickSpot(px,py){const x=Math.round(cam.x+px*dpr/S),y=Math.round(cam.y+py*dpr/S),f=G.forts.find(q=>Math.abs(q.x-x)<11&&y>q.y-20&&y<q.y+7);if(f){openFort(f.x,f.y,f.id);return}
   plan.x=x;plan.y=y;plan.q=quote(plan.k,x,y);showPlace()}
 function drawPlace(vw,vh,ring,R){const F=walkMap(),k=plan.k;
   /* 緑は今の資金で建てられる所、赤は資金が足りない所 */
@@ -1602,9 +1619,8 @@ function drawPlace(vw,vh,ring,R){const F=walkMap(),k=plan.k;
   if(q.way){cx.strokeStyle='#ffe071';cx.lineWidth=2;cx.setLineDash([3,4]);cx.beginPath();q.way.forEach((n,i)=>cx[i?'lineTo':'moveTo'](n%W*16+8,(n/W|0)*16+8));cx.stroke();cx.setLineDash([])}
   if(KIND[k].rng)ring(plan.x,plan.y,KIND[k].rng,c,1.5,[5,4]);ring(plan.x,plan.y-3,13,c,2,[]);const p=sprite(k,0);cx.globalAlpha=.85;cx.drawImage(p,Math.round(plan.x-p.width/2),Math.round(plan.y-p.height+4));cx.globalAlpha=1}
 $('bPlace').onclick=()=>{if(!order(plan.k,plan.x,plan.y))return;snd2('tap');plan.q=null;save();showPlace('工作兵に命じました。続けて場所を選べます')};
-$('bPlaceB').onclick=()=>openFort(plan.i);$('bPlaceX').onclick=()=>{save();setMode('play')};
-const turnFort=d=>{const o=G.bases.map((b,i)=>i).filter(i=>!G.bases[i].f),k=o.indexOf(fSel.i);fSel={i:o[(k+d+o.length)%o.length],id:0};showFort()};
-$('fPrev').onclick=()=>turnFort(-1);$('fNext').onclick=()=>turnFort(1);$('bFort').onclick=()=>{wake();openFort()};$('bFortX').onclick=()=>{save();setMode('play')};$('bMFort').onclick=()=>openFort(mapSel);
+$('bPlaceB').onclick=()=>openFort(view.x,view.y);$('bPlaceX').onclick=()=>{save();setMode('play')};
+$('bFort').onclick=()=>{wake();openFort()};$('bFortX').onclick=()=>{save();setMode('play')};$('bMFort').onclick=()=>{const i=mapSel,N=i>=NB&&NEST[i-NB];if(i<0)openFort();else if(N)openFort(N.x,N.y);else openFort(bx(i),by(i))};
 /* 引き継ぎコード: 進み具合だけを短い文字列にする */
 const sum=t=>{let h=7;for(let i=0;i<t.length;i++)h=Math.imul(h,31)+t.charCodeAt(i)|0;return(h>>>0).toString(36)};
 function exportCode(g){const h=g.units.find(u=>u.k==='hero'),t=btoa(JSON.stringify({d:g.d,t:Math.round(g.t),o:g.bases.map(b=>b.f).join(''),c:g.clear,u:g.uni||0,k:g.kills,n:g.caps,f:g.falls,h:g.hist,l:h.lv,x:Math.round(h.xp),b:h.book.map(b=>[b.s,b.r,b.off]),s:h.sp,e:h.sx,r:h.ru,p:Object.fromEntries(Object.entries(h.pf).map(([k,v])=>[k,Math.round(v)])),g:Math.round((g.gold||0)+g.units.reduce((n,u)=>n+(u.job?u.job.c:0),0)),F:(g.forts||[]).map(q=>[q.k,q.lv,q.br?1:0,Math.round(q.x),Math.round(q.y),q.b,+q.d.toFixed(1)])}));return`MK2.${t}.${sum(t)}`}
