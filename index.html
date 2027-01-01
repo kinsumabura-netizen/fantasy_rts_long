@@ -17,7 +17,9 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 [hidden]{display:none!important}
 .panel{background:var(--paper);border:3px solid var(--ink);box-shadow:inset 0 0 0 2px var(--paper),inset 0 0 0 4px var(--edge),0 4px 0 #0005}
 #hud{position:absolute;inset:0;pointer-events:none}
-#me{position:absolute;left:8px;top:8px;width:min(226px,calc(100vw - 158px));padding:9px 11px}
+#me{position:absolute;left:8px;top:8px;width:min(226px,calc(100vw - 158px));padding:9px 11px;pointer-events:auto;cursor:pointer;touch-action:none}
+#me::after{content:"▲";position:absolute;right:10px;top:8px;font-size:12px;color:#8d7a6a}
+#me.slim{padding:8px 9px}#me.slim::after,#me.slim>:not(#hp):not(#mp){display:none}#me.slim #hp{margin-top:0}
 #me header{display:flex;align-items:center;gap:8px;line-height:1.2}
 #face{width:42px;height:48px;flex:none}
 #lv{font-size:22px}
@@ -33,7 +35,7 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 #side{position:absolute;right:8px;top:8px;width:138px}
 #mini{display:block;width:138px;height:105px;pointer-events:auto;touch-action:none;border:3px solid var(--ink);box-shadow:0 4px 0 #0005;cursor:pointer}
 #tools{display:flex;flex-wrap:wrap;gap:3px;margin-top:9px}
-#tools button{flex:1 0 30%;height:44px;padding:0;pointer-events:auto;font-size:14px;white-space:nowrap}#tools #bFort,#tools #bEdit,#tools #bOut,#tools #bIn{flex-basis:45%}
+#tools button{flex:1 0 30%;height:44px;padding:0;pointer-events:auto;font-size:14px;white-space:nowrap}#tools #bFort,#tools #bEdit{flex-basis:45%}
 #spells{position:absolute;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:6px}
 .spell{position:relative;width:70px;height:78px;padding:6px 0 0;pointer-events:auto;font-size:13px;line-height:1.2;overflow:hidden}
 .spell canvas{width:36px;height:36px;display:block;margin:0 auto 2px}
@@ -103,7 +105,7 @@ dt{color:var(--red);white-space:nowrap}dd{margin:0}
 <body>
 <canvas id="cv" aria-label="ゲーム画面。タップした場所へ将軍が進みます"></canvas>
 <div id="hud" hidden>
-  <section id="me" class="panel">
+  <section id="me" class="panel" role="button" tabindex="0" aria-label="将軍の情報。押すとHPとMPだけの表示に切り替わる">
     <header><canvas id="face" width="16" height="18"></canvas><div><span id="lv">Lv 1</span><span id="mstate"></span></div></header>
     <div class="bar" id="hp"><i></i><b><span>HP</span><span></span></b></div>
     <div class="bar" id="mp"><i></i><b><span>MP</span><span></span></b></div>
@@ -116,7 +118,7 @@ dt{color:var(--red);white-space:nowrap}dd{margin:0}
     <canvas id="mini" width="96" height="72" aria-label="全国地図。タップした場所へ進みます"></canvas>
     <div id="tools">
       <button id="bPause" class="panel">休止</button><button id="bSpeed" class="panel">1倍</button><button id="bSound" class="panel">音入</button>
-      <button id="bFort" class="panel">防衛</button><button id="bEdit" class="panel" aria-label="地図から防衛施設を選んで編集">編集</button><button id="bOut" class="panel" aria-label="縮小">－</button><button id="bIn" class="panel" aria-label="拡大">＋</button>
+      <button id="bFort" class="panel">防衛</button><button id="bEdit" class="panel" aria-label="地図から防衛施設を選んで編集">編集</button>
     </div>
   </div>
   <div id="log" aria-live="polite"></div>
@@ -183,7 +185,8 @@ dt{color:var(--red);white-space:nowrap}dd{margin:0}
     <dl>
       <dt>移動</dt><dd>地面をタップ。押し続けると指の方へ進みます。</dd>
       <dt>地図</dt><dd>右上の地図をタップすると全体地図が開き、自国の拠点へワープできます。赤い丸と「!」は攻められている拠点です。</dd>
-      <dt>拡大縮小</dt><dd>＋－ボタン、2本指、マウスのホイールで変えられます。</dd>
+      <dt>拡大縮小</dt><dd>2本指、またはマウスのホイールで変えられます。</dd>
+      <dt>左上の情報</dt><dd>タップすると、HPとMPだけの表示に切り替わります。もう一度タップすると戻ります。</dd>
       <dt>魔物</dt><dd>地図の緑▲は魔物の巣、桃▲は強い魔物。どちらもレベル上げに使えます。</dd>
       <dt>熟練度</dt><dd>魔法は使うほど熟練し、消費MPが下がり、詠唱の間隔も短くなります。</dd>
       <dt>資金</dt><dd>占領した拠点の規模と数に応じて、20秒ごとに入ります。攻めてきた敵を倒しても入ります。</dd>
@@ -1674,7 +1677,9 @@ cv.addEventListener('pointerdown',e=>{wake();if(mode==='place'&&e.button<1){e.pr
 cv.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p)return;p.x=e.clientX;p.y=e.clientY;if(pinch){if(pts.size===2)setZoom(pinch.z*gap()/pinch.d)}else if(drag){const dx=p.x-drag.x,dy=p.y-drag.y;if(Math.hypot(dx,dy)>8)drag.mv=1;if(drag.mv){view.x=drag.vx-dx*dpr/S;view.y=drag.vy-dy*dpr/S;dirty=true}}else if(hold){hold.x=p.x;hold.y=p.y}});
 for(const n of['pointerup','pointercancel'])cv.addEventListener(n,e=>{const d=drag;pts.delete(e.pointerId);hold=drag=null;if(mode==='place'&&d&&!d.mv&&n==='pointerup')pickSpot(d.x,d.y);if(!pts.size)pinch=null});
 cv.addEventListener('wheel',e=>{e.preventDefault();if(mode==='play'||mode==='place')setZoom(zoom*(e.deltaY<0?1.12:1/1.12))},{passive:false});
-$('bIn').onclick=()=>setZoom(zoom*1.25);$('bOut').onclick=()=>setZoom(zoom/1.25);
+/* 将軍の情報は、タップでHPとMPだけの表示に切り替わる */
+function slim(on){$('me').classList.toggle('slim',on);$('me').setAttribute('aria-expanded',!on);store.set('madou-long-slim',on?1:0)}
+slim(store.get('madou-long-slim')==='1');$('me').onclick=()=>slim(!$('me').classList.contains('slim'));$('me').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('me').click()}};
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 mini.onclick=()=>{wake();openMap()};
 let helpFrom='play';
