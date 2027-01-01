@@ -17,7 +17,9 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 [hidden]{display:none!important}
 .panel{background:var(--paper);border:3px solid var(--ink);box-shadow:inset 0 0 0 2px var(--paper),inset 0 0 0 4px var(--edge),0 4px 0 #0005}
 #hud{position:absolute;inset:0;pointer-events:none}
-#me{position:absolute;left:8px;top:8px;width:min(226px,calc(100vw - 158px));padding:9px 11px;pointer-events:auto;cursor:pointer;touch-action:none}
+#left{position:absolute;left:8px;top:8px;width:min(226px,calc(100vw - 158px))}
+#siege{display:block;width:100%;margin-top:9px;padding:6px 8px;pointer-events:auto;background:var(--red);color:#fff;line-height:1.3;text-align:left;font-size:13px;box-shadow:0 4px 0 #0005}#siege b{display:block;font-weight:400;font-size:17px}
+#me{position:relative;padding:9px 11px;pointer-events:auto;cursor:pointer;touch-action:none}
 #me::after{content:"▲";position:absolute;right:10px;top:8px;font-size:12px;color:#8d7a6a}
 #me.slim{padding:8px 9px}#me.slim::after,#me.slim>:not(#hp):not(#mp){display:none}#me.slim #hp{margin-top:0}
 #me header{display:flex;align-items:center;gap:8px;line-height:1.2}
@@ -57,9 +59,10 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .diff{display:flex;gap:6px;margin-bottom:4px}
 .diff button{margin:0;min-height:44px;padding:0 2px}
 .diff button[aria-pressed=true]{background:var(--ink);color:#fff}
+.rel{display:grid;gap:6px;margin-bottom:12px}.rel>*{display:flex;align-items:center;gap:10px;min-height:56px;padding:6px 10px;background:#fff8e2;border:2px solid var(--ink);text-align:left;font-size:14px;line-height:1.35}.rel canvas{width:40px;height:40px;flex:none}.rel b{font-weight:400;font-size:17px}#own>*{min-height:0;padding:3px 8px;font-size:13px}#own canvas{width:28px;height:28px}#own b{font-size:14px}#rList button{min-height:68px}
 dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 12px;text-align:left;margin:0 0 12px;font-size:15px;line-height:1.45}
 dt{color:var(--red);white-space:nowrap}dd{margin:0}
-@media(max-width:480px){#spells{gap:4px}.spell{width:calc((100vw - 28px)/5);font-size:12px}#side,#mini{width:126px}#mini{height:96px}#me{width:calc(100vw - 150px)}#tools button{font-size:14px}}
+@media(max-width:480px){#log{top:272px}#spells{gap:4px}.spell{width:calc((100vw - 28px)/5);font-size:12px}#side,#mini{width:126px}#mini{height:96px}#left{width:calc(100vw - 150px)}#tools button{font-size:14px}}
 @media(max-height:480px){#log{top:70px}#title{align-content:center;gap:10px}#title h1{font-size:40px}.spell{height:64px;width:66px}.spell canvas{width:24px;height:24px}}
 .spell small{position:absolute;right:3px;top:3px;display:flex;flex-direction:column;gap:0}.spell small canvas{width:12px;height:12px;margin:0}
 .spell.link::before{content:"▶";position:absolute;left:2px;top:22px;color:var(--red);font-size:14px}
@@ -105,7 +108,7 @@ dt{color:var(--red);white-space:nowrap}dd{margin:0}
 <body>
 <canvas id="cv" aria-label="ゲーム画面。タップした場所へ将軍が進みます"></canvas>
 <div id="hud" hidden>
-  <section id="me" class="panel" role="button" tabindex="0" aria-label="将軍の情報。押すとHPとMPだけの表示に切り替わる">
+  <div id="left"><section id="me" class="panel" role="button" tabindex="0" aria-label="将軍の情報。押すとHPとMPだけの表示に切り替わる">
     <header><canvas id="face" width="16" height="18"></canvas><div><span id="lv">Lv 1</span><span id="mstate"></span></div></header>
     <div class="bar" id="hp"><i></i><b><span>HP</span><span></span></b></div>
     <div class="bar" id="mp"><i></i><b><span>MP</span><span></span></b></div>
@@ -114,6 +117,7 @@ dt{color:var(--red);white-space:nowrap}dd{margin:0}
     <div id="uni"><span id="cnt"></span><span id="clock"></span></div>
     <div id="money"><span id="gold"></span><span id="inc"></span></div>
   </section>
+  <button id="siege" class="panel" hidden><b></b><span></span></button></div>
   <div id="side">
     <canvas id="mini" width="96" height="72" aria-label="全国地図。タップした場所へ進みます"></canvas>
     <div id="tools">
@@ -182,6 +186,7 @@ dt{color:var(--red);white-space:nowrap}dd{margin:0}
 <div id="pause" class="over" hidden>
   <div class="box panel">
     <h2 id="pT">休止中</h2>
+    <div id="own" class="rel" hidden aria-label="持っている秘宝"></div>
     <dl>
       <dt>移動</dt><dd>地面をタップ。押し続けると指の方へ進みます。</dd>
       <dt>地図</dt><dd>右上の地図をタップすると全体地図が開き、自国の拠点へワープできます。赤い丸と「!」は攻められている拠点です。</dd>
@@ -191,6 +196,7 @@ dt{color:var(--red);white-space:nowrap}dd{margin:0}
       <dt>熟練度</dt><dd>魔法は使うほど熟練し、消費MPが下がり、詠唱の間隔も短くなります。</dd>
       <dt>資金</dt><dd>占領した拠点の規模と数に応じて、20秒ごとに入ります。攻めてきた敵を倒しても入ります。</dd>
       <dt>防衛</dt><dd>「防衛」ボタンで、資金を使って好きな場所に施設を建てられます。最寄りの拠点から工作兵が歩いて建てに行き、敵は工作兵を真っ先に狙います。やられると資金は戻りません。拠点から遠いほど、また敵の拠点に近いほど高くなります。拠点を奪われると、そこに属する施設も失います。壊された施設は元に戻せません。</dd>
+      <dt>大侵攻</dt><dd>数分おきに、大軍が拠点を1つ狙います。予告から90秒後に3波に分かれて攻めてきます。守り切るか、集結中に倒すと秘宝を1つ選べます。奪われると資金の4分の1を失います。</dd>
       <dt>編集</dt><dd>「編集」ボタンを押して施設をタップすると、強化、魔法や特殊効果の付け替え、取り壊しができます。</dd>
       <dt>魔導塔</dt><dd>覚えた魔法を1つと、特殊効果を塔のレベルと同じ数だけ込められます。重い組み合わせほど、次に唱えるまでが長くなります。塔に付けた特殊効果は将軍には使えません。塔がなくなると手元に戻ります。</dd>
       <dt>侵攻</dt><dd>敵国の部隊は拠点を、巣の魔物は資金を狙ってきます。</dd>
@@ -209,6 +215,9 @@ dt{color:var(--red);white-space:nowrap}dd{margin:0}
     <button class="go" id="bCode2">引き継ぎコード</button>
     <button class="go" id="bQuit">タイトルへ（自動で保存されます）</button>
   </div>
+</div>
+<div id="relic" class="over" hidden>
+  <div class="box panel"><h2>秘宝を1つ選ぶ</h2><p>大侵攻を守り切った褒美です。同じ秘宝は3つまで重ねられます。</p><div id="rList" class="rel"></div></div>
 </div>
 <div id="end" class="over" hidden>
   <div class="box panel"><h2 id="eT"></h2><p id="eP"></p><dl id="eS"></dl><button class="go main" id="bMore">この世界で続ける</button><button class="go" id="bAgain">タイトルへ</button></div>
@@ -299,6 +308,23 @@ const RUNE={ // 特殊効果
   echo:{n:'残響',c:'#6a4fb0',t:'終わった場所で、同じ魔法が弱くもう一度起きる',g:'.wwww.|w....w|w.ww.w|w.ww.w|w....w|.wwww.'},
   burn:{n:'延焼',c:'#d1453f',t:'当たった敵が3秒間燃え続ける',g:'..w...|..ww..|.www.w|wwwwww|ww..ww|.wwww.'},
   drain:{n:'吸魔',c:'#4a3a8a',t:'与えた傷の3%をMPとして取り戻す。1回の詠唱で消費の4割まで',g:'w....w|ww..ww|.wwww.|..ww..|......|..ww..'}};
+/* 秘宝。大侵攻を守り切ると、3つの中から1つ選べる。同じものはMAXRELまで重ねられる。vは1段あたりの効果 */
+const MAXREL=3,RELIC={
+  xheart:{n:'巨人の心臓',c:'#b8323a',v:.2,t:n=>`最大HPが${pct(n)}増える`,g:'.w..w.|wwwwww|wwwwww|.wwww.|..ww..|......'},
+  xsage:{n:'賢者の石',c:'#3a6f9a',v:.2,t:n=>`最大MPが${pct(n)}増える`,g:'..ww..|.wwww.|ww..ww|ww..ww|.wwww.|..ww..'},
+  xboots:{n:'風渡りの靴',c:'#2f8a72',v:.12,t:n=>`将軍の歩く速さが${pct(n)}上がる`,g:'www...|www...|www...|wwww..|wwwwww|wwwwww'},
+  xring:{n:'共鳴の指輪',c:'#8a2b45',v:.2,t:n=>`連鎖・軌跡・起爆で発動する魔法の威力が${pct(n)}上がる`,g:'..ww..|..ww..|.w..w.|w....w|w....w|.wwww.'},
+  xmirror:{n:'双子の鏡',c:'#6a4fb0',v:.12,t:n=>`唱えたとき${pct(n)}の確率で、もう一度タダで唱える`,g:'ww.ww.|ww.ww.|ww.ww.|ww.ww.|ww.ww.|......'},
+  xcup:{n:'魂の杯',c:'#4a3a8a',v:.012,t:n=>`敵を倒すたび、最大MPの${(n*100).toFixed(1)}%を多く取り戻す`,g:'w....w|wwwwww|.wwww.|..ww..|..ww..|.wwww.'},
+  xlens:{n:'遠見の水晶',c:'#3f7fe0',v:.12,t:n=>`将軍の魔法の届く距離が${pct(n)}伸びる`,g:'.www..|w...w.|w...w.|w...w.|.www..|....ww'},
+  xsand:{n:'時の砂',c:'#c9731c',v:.08,t:n=>`将軍の詠唱の間隔が${pct(n)}縮む`,g:'wwwwww|.wwww.|..ww..|..ww..|.w..w.|wwwwww'},
+  xwing:{n:'不死鳥の羽',c:'#d1453f',v:1,t:n=>`倒れてもその場でよみがえる。一度使うと${[300,200,120][n-1]}秒休む`,g:'....ww|...www|..www.|.www..|.ww...|w.....'},
+  xflag:{n:'軍神の旗',c:'#2b62c4',v:.35,t:n=>`味方兵の体力と攻撃が${pct(n)}上がる`,g:'ww....|wwwww.|wwwwww|wwwww.|ww....|ww....'},
+  xstone:{n:'守りの礎',c:'#7a6a52',v:.3,t:n=>`施設の体力と威力が${pct(n)}上がる`,g:'.wwww.|.wwww.|......|ww.www|ww.www|......'},
+  xgold:{n:'商人の天秤',c:'#a07a1a',v:.3,t:n=>`拠点からの収入が${pct(n)}増える`,g:'..ww..|wwwwww|w.ww.w|w.ww.w|..ww..|.wwww.'}};
+const relN=k=>G&&G.rl&&G.rl[k]||0,rel=k=>relN(k)*RELIC[k].v; // 持っている数と、合計の効果
+/* 大侵攻。prepは予告から出陣まで、gapは次の予告まで、waveは3波の間（秒）。numは兵の数、growは1段強くなるごとに増える数、lvは4段目までの敵のレベルの上乗せ（その先は1段ごとに0.8ずつ） */
+const SIEGE={own:4,first:60,prep:90,gap:300,wave:18,max:300,num:13,grow:3,lv:5};
 /* 拠点の主が使う魔法。王都から近い順。倒すと同じものを落とす。[魔法, 特殊効果...] を発動順に並べる */
 const BOOKS=[
   [['fire','chain'],['ice']],[['wind','multi']],[['bolt','echo']],[['poison','eco']],[['fire','split']],[['lance','rapid']],[['disc','haste']],[['wind','trail'],['fire']],
@@ -312,7 +338,7 @@ const SLOTLV=[1,1,4,9,16],NS=SLOTLV.length,sockets=l=>l<6?2:l<12?3:l<20?4:5,MAXS
 const DIFF=[{n:'やさしい',pow:.75,rate:1.4},{n:'ふつう',pow:1,rate:1},{n:'むずかしい',pow:1.3,rate:.75}];
 const RANGE=90,CAPR=62; // 魔法の届く距離、拠点の円の半径
 const needXp=l=>Math.round(40+(l-1)*100+l*l*17);
-const hpOf=l=>130+(l-1)*20, mpOf=l=>70+(l-1)*11, powOf=l=>1+(l-1)*.13;
+const hpOf=l=>Math.round((130+(l-1)*20)*(1+rel('xheart'))), mpOf=l=>Math.round((70+(l-1)*11)*(1+rel('xsage'))), powOf=l=>1+(l-1)*.13;
 const hpMul=L=>(1+.17*(L-1))*(1+Math.max(0,L-9)*.26),atkMul=L=>1+.17*(L-1),xpMul=L=>1+.3*(L-1); // 土地のレベルによる敵の強さ
 
 /* ===== 乱数とノイズ ===== */
@@ -874,14 +900,14 @@ meteor:`.........r.r
 ..rBBBBr....
 ...rrrr.....
 ............`};
-for(const k in RUNE){const g=RUNE[k].g.split('|');ART[k]=Array.from({length:12},(_,y)=>Array.from({length:12},(_,x)=>{const e=Math.min(x,y,11-x,11-y);if(e<1&&(x<3||x>8)&&(y<3||y>8))return'.';
+for(const[k,o]of Object.entries({...RUNE,...RELIC})){const g=o.g.split('|');ART[k]=Array.from({length:12},(_,y)=>Array.from({length:12},(_,x)=>{const e=Math.min(x,y,11-x,11-y);if(e<1&&(x<3||x>8)&&(y<3||y>8))return'.';
   return y>2&&y<9&&x>2&&x<9&&g[y-3][x-3]==='w'?'w':'z'}).join('')).join('\n')}
 ART.lich=ART.lord;
 const cache={};
 function sprite(name,f=0,frame=0,flip=0,white=0){
   const key=name+f+frame+flip+white;if(cache[key])return cache[key];
   const rows=ART[name].split('\n'),w=rows[0].length,h=rows.length,c=mk(w+2,h+2),g=c.getContext('2d'),col=NATION[f].c;
-  const P={...PAL,C:col,D:mix(col,'#1a1030',.42),L:mix(col,'#ffffff',.42),z:RUNE[name]?.c};
+  const P={...PAL,C:col,D:mix(col,'#1a1030',.42),L:mix(col,'#ffffff',.42),z:(RUNE[name]||RELIC[name])?.c};
   const px=(x,y)=>{if(x<0||y<0||x>=w||y>=h)return'.';if(frame&&y===h-1&&(frame===1?x<w/2:x>=w/2))return'.';return rows[y][flip?w-1-x:x]};
   for(let y=-1;y<=h;y++)for(let x=-1;x<=w;x++){const p=px(x,y);
     if(p!=='.'){g.fillStyle=white?'#fff':P[p];g.fillRect(x+1,y+1,1,1)}
@@ -970,7 +996,7 @@ const SAVE='madou-kunitori-long-v2';
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 /* 土地のレベルに応じた強さで兵を出す。味方は将軍のレベルに合わせる */
 function spawn(k,f,x,y,o={}){const K=KIND[k],L=o.L||(o.home>=0?LV[o.home]:1),h=k==='hero'?1:k==='lord'&&f&&L<13?hpMul(L)*DIFF[G.d].pow*(.52+L*.04):f===0?1+(hero.lv-1)*.12:hpMul(L)*DIFF[G.d].pow*(o.home>=0&&BASES[o.home][3]?1.3:1),a=k==='hero'?1:f===0?1+(hero.lv-1)*.12:atkMul(L)*DIFF[G.d].pow;
-  const u={id:++G.id,k,f,x,y,hp:K.hp*h,mh:K.hp*h,atk:K.atk*a,cd:rnd(0,.5),scan:Math.random()*.3,t:0,dir:1,mv:0,hit:0,slow:0,home:-1,goal:-1,role:'guard',...o,L};
+  const w=f===0&&k!=='hero'?1+rel('xflag'):1,u={id:++G.id,k,f,x,y,hp:K.hp*h*w,mh:K.hp*h*w,atk:K.atk*a*w,cd:rnd(0,.5),scan:Math.random()*.3,t:0,dir:1,mv:0,hit:0,slow:0,home:-1,goal:-1,role:'guard',...o,L};
   if(u.book){u.pw=a;u.cds=[rnd(.5,1.5)]}
   G.units.push(u);byId.set(u.id,u);return u}
 const toBook=a=>a.map(([s,...r])=>({s,r,lv:1}));
@@ -989,7 +1015,7 @@ function genBook(f){const R=Object.keys(RUNE).filter(k=>!LINK.includes(k)),s=pic
   if(Math.random()<.5)return toBook([[s,pick(LINK)],[pick(GENS[f].filter(q=>q!==s)),pick(R)]]);return toBook([[s,pick(R),pick(R)]])}
 const want=i=>BASES[i][3]?14:2+LV[i]/2.2|0; // 守備兵の数
 function newGame(d){
-  G={v:2,d,gold:100,pay:PAYT,forts:[],fn:0,raid:{tm:60},clear:0,t:0,id:0,units:[],shots:[],drops:[],hist:[0],lord:BASES.map(()=>0),bases:BASES.map(b=>({f:b[4],cap:0,by:-1,tm:rnd(2,9),alert:0,threat:0})),
+  G={v:2,d,gold:100,pay:PAYT,forts:[],fn:0,raid:{tm:60},rl:{},sg:{st:0,tm:SIEGE.first,n:0,win:0},clear:0,t:0,id:0,units:[],shots:[],drops:[],hist:[0],lord:BASES.map(()=>0),bases:BASES.map(b=>({f:b[4],cap:0,by:-1,tm:rnd(2,9),alert:0,threat:0})),
     nv:NESTV,tgt:-1,dead:[0,0,0,0],nest:NEST.map(()=>({tm:0})),nt:0,kills:0,caps:0,falls:0,hint:0};
   byId.clear();fx=[];heroField=null;hero=null;
   hero=spawn('hero',0,bx(0),by(0)+14,{role:'hero',lv:1,xp:0,mp:mpOf(1),mm:mpOf(1),cds:Array(NS).fill(0),book:SLOTLV.map((_,i)=>({s:i?null:'fire',r:Array(5).fill(null),off:0})),sp:{fire:1},pf:{},sx:{},ru:{},down:0,dest:null,gap:0});
@@ -997,7 +1023,8 @@ function newGame(d){
   for(let i=1;i<NB;i++)addLord(i);
   for(let i=0;i<3;i++)spawn(i===2?'bow':'sword',0,bx(0)+i*12-12,by(0)+30,{home:0,role:'muster'});
   paintLand()}
-function load(s){G=s;hero=G.units.find(u=>u.k==='hero');hero.pf=hero.pf||{};
+const sgFirst=()=>Math.min(4,ownN()/5|0); // 大侵攻がなかった頃のデータは、領地の数に見合う強さから始める
+function load(s){G=s;G.rl=G.rl||{};if(!G.sg)G.sg={st:0,tm:SIEGE.first,n:0,win:0,p:sgFirst()};hero=G.units.find(u=>u.k==='hero');hero.pf=hero.pf||{};
   if(G.gold===undefined){G.gold=200+G.bases.filter(b=>!b.f).length*40;G.pay=PAYT}
   if(!G.forts){ // 施設が拠点の枠に付いていた頃のセーブ
     G.forts=[];G.fn=0;G.units=G.units.filter(u=>u.role!=='fort');G.bases.forEach((b,i)=>{(b.fort||[]).forEach((q,j)=>{if(q&&!b.f)G.forts.push({id:++G.fn,k:q.k,lv:q.lv,br:q.br||0,x:bx(i)+SPOT[j][0],y:by(i)+SPOT[j][1],b:i,d:0})});delete b.fort});
@@ -1026,7 +1053,7 @@ function wake(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)()
 function clear(ax,ay,bx,by){const d=Math.hypot(bx-ax,by-ay),n=Math.ceil(d/6);for(let i=1;i<=n;i++){const x=ax+(bx-ax)*i/n,y=ay+(by-ay)*i/n;if(solid(x-4,y)||solid(x+4,y)||solid(x,y-3)||solid(x,y+3))return false}return true}
 function step(u,tx,ty,dt,mul=1){
   const dx=tx-u.x,dy=ty-u.y,d=Math.hypot(dx,dy);if(d<.6)return;
-  const s=Math.min(d,KIND[u.k].spd*mul*SLOW[at(u.x>>4,u.y>>4)]*(u.slow>0?.4:1)*dt),mx=dx/d*s,my=dy/d*s;
+  const s=Math.min(d,KIND[u.k].spd*(u===hero?1+rel('xboots'):1)*mul*SLOW[at(u.x>>4,u.y>>4)]*(u.slow>0?.4:1)*dt),mx=dx/d*s,my=dy/d*s;
   if(!solid(u.x+mx,u.y))u.x+=mx;if(!solid(u.x,u.y+my))u.y+=my;
   if(Math.abs(dx)>1)u.dir=dx>0?1:-1;u.mv=.15}
 function follow(u,F,dt,mul){
@@ -1057,8 +1084,9 @@ function hurt(u,d,src){
   if(u.role==='work'){WF.delete(u.id);burst(u.x,u.y-6,'#f0c040',12);snd('lose');say(`${FORT[u.job.k].n}を建てに行った工作兵がやられた…`,true);return}
   if(u.role==='fort'){const q=fortOf(u.fid);G.forts=G.forts.filter(e=>e!==q);burst(u.x,u.y-8,'#96613a',16);snd('lose');say(`${BASES[u.home][0]}の${FORT[u.k].n}${u.flv>1?` Lv${u.flv}`:''}が壊され、失われた`);return}
   burst(u.x,u.y-5,u===hero?'#7ff0e4':NATION[u.f].c,12);snd('die');
+  if(u===hero&&relN('xwing')&&G.t>=(G.wing||0)){G.wing=G.t+[300,200,120][relN('xwing')-1];hero.hp=hero.mh*.5;hero.inv=3;fx.push({k:'ring',x:hero.x,y:hero.y,r:60,c:'#f7a03c',t:0,d:.8});snd('lv');say('不死鳥の羽が将軍をよみがえらせた！',true);return}
   if(u===hero){hero.hp=0;hero.down=6;hero.dest=null;G.falls++;snd('lose');say('将軍が倒れた… 6秒後に安全な拠点で復活します',true);return}
-  if(src.f===0){G.kills++;if(u.role==='march')G.gold+=Math.round(3+(u.L||1)*.5)*(STRONG[u.k]?5:1);const lvl=xpMul(u.L||1);if(src.k==='hero')hero.mp=Math.min(hero.mm,hero.mp+hero.mm*.012);if(src.k==='hero')gain(KIND[u.k].xp*lvl);else if(!byFort&&dist(u,hero)<230)gain(KIND[u.k].xp*.4*lvl)}
+  if(src.f===0){G.kills++;if(u.role==='march')G.gold+=Math.round(3+(u.L||1)*.5)*(STRONG[u.k]?5:1);const lvl=xpMul(u.L||1);if(src.k==='hero')hero.mp=Math.min(hero.mm,hero.mp+hero.mm*(.012+rel('xcup')));if(src.k==='hero')gain(KIND[u.k].xp*lvl);else if(!byFort&&dist(u,hero)<230)gain(KIND[u.k].xp*.4*lvl)}
   if(u.book&&u!==hero&&src.f===0&&u.k!=='maou'&&(!byFort||u.hh))loot(u); // 施設だけで倒した敵は何も落とさない
   if(u.k==='lord'&&src.f===0)say(`${BASES[u.home][0]}の主を倒した！`,true);
   if(u.k==='maou'&&!G.clear){G.clear=1;loot(u);say('魔王を討ち果たした！',true);G.win=3}
@@ -1102,9 +1130,10 @@ function total(b,i){let mp=0,cd=0,k=1;const share=[];
 const mpText=v=>v>9999?'9999以上':String(Math.ceil(v));
 const heroBook=()=>hero.book.map((sl,i)=>({s:hero.lv>=SLOTLV[i]&&!sl.off?sl.s:null,r:sl.r.slice(0,sockets(hero.lv)).filter(Boolean),lv:hero.sp[sl.s]||1,pl:sl.s?profLv(sl.s):0}));
 const STRONG={lord:1,gen:1,maou:1,...Object.fromEntries(BOSS.map(k=>[k,1]))};
+const rng=()=>RANGE*(1+rel('xlens'));
 function cast(dt){
   const h=hero;h.gap-=dt;h.fcd=(h.fcd||0)-dt;for(let i=0;i<NS;i++)h.cds[i]=Math.max(0,h.cds[i]-dt);if(h.gap>0)return;
-  const es=around(h.x,h.y,RANGE,0);if(!es.length)return;es.sort((a,b)=>dist(a,h)-dist(b,h));
+  const es=around(h.x,h.y,rng(),0);if(!es.length)return;es.sort((a,b)=>dist(a,h)-dist(b,h));
   const near=es[0],b=heroBook(),heads=[];h.dir=near.x>=h.x?1:-1;
   for(let i=0;i<NS;i++)if(b[i].s&&!linked(b,i))heads.push({i,...total(b,i)});
   heads.sort((a,b)=>b.mp-a.mp);
@@ -1112,15 +1141,16 @@ function cast(dt){
   for(const q of heads){if(h.mp<q.mp)continue;poor=false;if(h.cds[q.i]>0)continue;
     if(!worth&&q.mp>=14&&heads.some(o=>o.mp<14&&h.mp>=o.mp))continue; // 弱い敵1体に大技を使わない
     if(b[q.i].s==='ice'&&dist(near,h)>calc(b[q.i]).r||b[q.i].s==='orbit'&&dist(near,h)>55)continue;
-    h.mp-=q.mp;h.cds[q.i]=q.cd;h.gap=.25;h.castT=.2;train(b,q.i,q.cd);snd(b[q.i].s);
-    emit({b,i:q.i,f:0,sid:h.id,sk:'hero',p:powOf(h.lv),m:1,back:{v:q.mp*.4}},h.x,h.y,{head:1});return}
+    h.mp-=q.mp;h.cds[q.i]=q.cd*(1-rel('xsand'));h.gap=.25;h.castT=.2;train(b,q.i,q.cd);snd(b[q.i].s);
+    emit({b,i:q.i,f:0,sid:h.id,sk:'hero',p:powOf(h.lv),m:1,back:{v:q.mp*.4}},h.x,h.y,{head:1});
+    if(Math.random()<rel('xmirror'))later({x:h.x,y:h.y,hd:1,life:.3,c:{b,i:q.i,f:0,sid:h.id,sk:'hero',p:powOf(h.lv),m:1}});return}
   if(poor&&h.fcd<=0){h.fcd=.9;snd('free');shoot(h,near,'free',7*powOf(h.lv),0,190)}}
 const TOWSHOT=110; // 塔の魔法が同時に出る数の上限。将軍の魔法の分を残す
 /* 魔法1つを(x,y)から放つ。敵も味方もここを通る */
 function emit(c,x,y,o={}){
   if(G.shots.length>=MAXSHOT||c.f&&G.fs>70||c.tw&&G.ts>TOWSHOT)return;
   const sl=c.b[c.i],q=calc(sl),id=sl.s,d=q.dmg*c.p*c.m,foe=c.f!==0;
-  let es=around(x,y,o.rg||(o.head?RANGE+8:85),c.f).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y)),skip=0;
+  let es=around(x,y,o.rg||(o.head?(c.sk==='hero'?rng():RANGE)+8:85),c.f).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y)),skip=0;
   if(o.t)es=[o.t,...es.filter(e=>e!==o.t)];
   if(o.skip&&es.length>1){es=es.filter(e=>e.id!==o.skip);skip=o.skip}
   if(o.head&&!foe&&(id==='meteor'||id==='poison'||id==='vortex')&&es.length>1){ // 敵が固まっている所を狙う
@@ -1149,7 +1179,7 @@ function emit(c,x,y,o={}){
       put({x:X,y:Y,life:w+n*.1,full:w+n*.1,tk:0})}}}
 /* あとで発動するもの。上限を超えた分は捨てる */
 const later=s=>{if(G.shots.length<MAXSHOT+60&&(!s.c.f||G.fs<=70)&&(!s.c.tw||G.ts<=TOWSHOT)&&s.c.i<s.c.b.length&&s.c.b[s.c.i].s)G.shots.push({k:'wait',...s})};
-const nextOf=(c,m)=>({b:c.b,i:c.i+1,f:c.f,sid:c.sid,sk:c.sk,tw:c.tw,p:c.p,m:c.m*m*calc(c.b[c.i]).up,back:c.back});
+const nextOf=(c,m)=>({b:c.b,i:c.i+1,f:c.f,sid:c.sid,sk:c.sk,tw:c.tw,p:c.p,m:c.m*m*calc(c.b[c.i]).up*(c.sk==='hero'?1+rel('xring'):1),back:c.back});
 /* 当てる */
 function strike(u,d,c,q){const src=byId.get(c.sid)||{f:c.f,k:c.sk};hurt(u,d,src);
   if(q.burn){u.bt=3;u.bd=Math.max(u.bd||0,d*.15*q.burn);u.bs=c.sid;u.bf=c.f;u.bz=c.sk}
@@ -1242,7 +1272,7 @@ const inBase=(i,x,y)=>Math.hypot(x-bx(i),y-cyOf(i))<CAPR;
 const near2=(i,x,y)=>Math.hypot(bx(i)-x,by(i)-y);
 /* ===== 資金と防衛施設 ===== */
 const FL=BASES.map((_,i)=>EDGE.reduce((m,[a,b])=>a===i&&b!==DEMON?Math.max(m,LV[b]):b===i&&a!==DEMON?Math.max(m,LV[a]):m,LV[i])); // 攻めてくる敵の強さに合わせた、施設の土台の強さ
-const income=i=>Math.round((BASES[i][3]?24:8)*(1+LV[i]*.06)),incomeAll=()=>G.bases.reduce((n,b,i)=>n+(b.f?0:income(i)),0);
+const income=i=>Math.round((BASES[i][3]?24:8)*(1+LV[i]*.06)*(1+rel('xgold'))),incomeAll=()=>G.bases.reduce((n,b,i)=>n+(b.f?0:income(i)),0);
 /* 施設は {id,種類k,段lv,場所x y,属する拠点b,拠点からの道のりd}。魔導塔は、込めた魔法sと特殊効果rも持つ */
 const landOf=(x,y)=>levelAt((y>>4)*W+(x>>4));
 const fortL=q=>Math.max(FL[q.b],Math.round(landOf(q.x,q.y))); // 施設の土台の強さ。土地に合わせる
@@ -1256,7 +1286,7 @@ const upCost=q=>round5(fortWorth(q)*.7*1.4**(q.lv-1)),sellOf=q=>round5(FORT[q.k]
 const fortOf=id=>G.forts.find(q=>q.id===id),fortUnit=q=>G.units.find(u=>u.fid===q.id&&u.hp>0);
 const gone=u=>{if(u){u.hp=-1;G.units=G.units.filter(e=>e!==u)}};
 function raiseFort(q){const K=KIND[q.k],m=1.5**(q.lv-1),L=fortL(q);gone(fortUnit(q));
-  const u=spawn(q.k,0,q.x,q.y,{role:'fort',home:q.b,fid:q.id});u.hp=u.mh=K.hp*atkMul(L)*m;u.atk=K.atk*hpMul(L)*1.3**(q.lv-1);u.flv=q.lv;u.s=q.s;return u}
+  const u=spawn(q.k,0,q.x,q.y,{role:'fort',home:q.b,fid:q.id});const w=1+rel('xstone');u.hp=u.mh=K.hp*atkMul(L)*m*w;u.atk=K.atk*hpMul(L)*1.3**(q.lv-1)*w;u.flv=q.lv;u.s=q.s;return u}
 const spend=n=>G.gold>=n&&(G.gold-=n,true);
 function upFort(q){if(q.lv>=MAXFORT||!spend(upCost(q)))return false;q.lv++;raiseFort(q);return true}
 function dropFort(q){G.gold+=sellOf(q);gone(fortUnit(q));G.forts=G.forts.filter(e=>e!==q)}
@@ -1315,7 +1345,7 @@ const safeBase=i=>G.bases[i].f===0&&!attacked(i)&&!G.units.some(u=>u.f&&u.hp>0&&
 /* 敵の侵攻: 国の部隊は隣の拠点から、魔物の群れは近くの巣から来る。領地が増えるほど間が短く、同時に来る数も増える */
 const ownN=()=>G.bases.filter(b=>!b.f).length;
 function raid(){
-  const R=G.raid,B=G.bases,on=G.units.filter(u=>u.f&&u.role==='march'),grp=new Set(),own=ownN();B.forEach(b=>b.mon=0);
+  const R=G.raid,B=G.bases,on=G.units.filter(u=>u.f&&u.role==='march'&&!u.sg),grp=new Set(),own=ownN();B.forEach(b=>b.mon=0);
   for(const u of on){const b=B[u.goal],d=near2(u.goal,u.x,u.y);
     if(b.f===u.f){u.role='guard';u.home=u.goal;continue}
     if(u.f===5&&b.f||G.t-(u.born??G.t)>300&&dist(u,hero)>350){u.hp=-1;continue} // 行き先を失った群れや、道に迷った隊は消える
@@ -1323,11 +1353,11 @@ function raid(){
   /* 守る兵がいない拠点に魔物が居座ると、資金を奪って去る */
   B.forEach((b,i)=>{if(!b.mon)return;b.mt=G.units.some(u=>!u.f&&u.hp>0&&u.role!=='fort'&&u.role!=='work'&&!(u.down>0)&&near2(i,u.x,u.y)<90)?0:(b.mt||0)+2;if(b.mt<8)return;b.mt=b.mon=0;
     const n=Math.min(G.gold,Math.round(G.gold*.15+20));G.gold-=n;for(const u of on)if(u.f===5&&u.goal===i)u.hp=-1;say(`${BASES[i][0]}で魔物に資金${Math.round(n)}を奪われた`,true);snd('lose')});
-  R.tm-=2;if(R.tm>0||grp.size>=(own<6?1:own<16?2:3))return;
+  R.tm-=2;if(R.tm>0||G.sg.st||grp.size>=(own<12?1:2))return; // 大侵攻の間は、ほかの侵攻を止める
   const ok=a=>a&&B[a].f===0&&G.t-(B[a].rt??-999)>100&&near2(a,hero.x,hero.y)<1300,war=[],den=[];
   for(const[p,q]of EDGE)for(const[a,b]of[[p,q],[q,p]])if(ok(a)&&b!==DEMON&&B[b].f>0&&B[b].f<4)war.push([a,b]);
   for(let n=0;n<LAIRS;n++)if(NEST[n].lair==='den')for(let a=1;a<NB;a++)if(ok(a)&&near2(a,NEST[n].x,NEST[n].y)<520)den.push([a,n]);
-  R.tm=own<3?30:Math.max(28,80-own*1.6)*DIFF[G.d].rate;if(own<3||!war.length&&!den.length)return;
+  R.tm=own<3?30:Math.max(55,110-own*1.6)*DIFF[G.d].rate;if(own<3||!war.length&&!den.length)return;
   const rid=R.n=(R.n||0)+1,useDen=!war.length||den.length&&Math.random()<.45;
   if(useDen){const[a,k]=pick(den),N=NEST[k],o={role:'march',goal:a,rid,born:G.t,L:Math.max(1,Math.min(N.L,FL[a]))};if(fieldOf(a)[(N.y>>4)*W+(N.x>>4)]>1e8){R.tm=6;return}
     B[a].rt=G.t;const c=Math.min(9,4+own/6|0);for(let i=0;i<c;i++)spawn(N.k,5,N.x+rnd(-20,20),N.y+rnd(4,20),{...o});
@@ -1336,6 +1366,36 @@ function raid(){
   const[a,b]=pick(war),f=B[b].f,gen=Math.random()<.45,n=Math.min(8,(gen?2:4)+LV[b]/8+own/12|0),o={role:'march',goal:a,home:b,rid,born:G.t,L:Math.max(1,LV[b]-1)};B[a].rt=G.t;
   if(gen)spawn('gen',f,bx(b),by(b)+8,{...o,book:genBook(f)});for(let i=0;i<n;i++)spawn(i%2?'bow':'sword',f,bx(b)+rnd(-16,16),by(b)+rnd(8,22),{...o});
   say(`${NATION[f].n}の${gen?'敵将':'部隊'}が${BASES[a][0]}へ攻めてきた！`,true)}
+/* ===== 大侵攻 =====
+   G.sg = {st:0待ち 1集結中 2襲来中, tm:残り秒, n:回数, win:守り切った回数, p:強さの段（勝つと上がり、負けると下がる）, a:狙われた拠点, src:集結地, f:国, pick:選べる秘宝}
+   兵は集結地に実際に現れ、時間が来ると3波に分かれて出陣する。集結中に叩いてもよい */
+const sgUnits=()=>G.units.filter(u=>u.sg&&u.hp>0);
+function siegePlan(){const B=G.bases,o=[];
+  for(let a=1;a<NB;a++){if(B[a].f)continue;const by={};for(const[p,q]of EDGE){const b=p===a?q:q===a?p:-1;if(b<0||b===DEMON||!(B[b].f>0&&B[b].f<4)||fieldOf(a)[BASES[b][2]*W+BASES[b][1]]>1e8)continue;(by[B[b].f]=by[B[b].f]||[]).push(b)}
+    for(const f in by)o.push({a,f:+f,src:by[f].slice(0,3),w:(BASES[a][3]?2:1)*(a===G.sg.a?.2:1)*(near2(a,hero.x,hero.y)<1300?2:1)})}
+  let r=Math.random()*o.reduce((n,p)=>n+p.w,0);return o.find(p=>(r-=p.w)<0)||o[0]}
+function siegeStart(p){const S=G.sg,own=ownN(),k=S.p=S.p||0,n=Math.min(50,Math.round(SIEGE.num+k*SIEGE.grow+own/2));S.n++;Object.assign(S,{st:1,tm:SIEGE.prep,a:p.a,src:p.src,f:p.f,t:0});
+  const L=Math.max(1,...p.src.map(b=>LV[b]-1),Math.round((FL[p.a]+hero.lv)/2))+Math.round(SIEGE.lv*Math.min(1,(k+1)/4)+Math.max(0,k-3)*.8); // 将軍が強くなるほど、敵も精鋭を送る
+  for(let i=0;i<n;i++){const b=p.src[i%p.src.length],o={role:'guard',home:b,goal:p.a,sg:1,wv:i*3/n|0,L};spawn(i%2?'bow':'sword',p.f,bx(b)+rnd(-34,34),by(b)+rnd(10,34),o)}
+  p.src.forEach((b,i)=>spawn('gen',p.f,bx(b),by(b)+14,{role:'guard',home:b,goal:p.a,sg:1,wv:i%3,L,book:genBook(p.f)}));
+  for(let i=0;i<Math.min(3,(k+1)/3|0);i++){const b=p.src[i%p.src.length],m=pick(BOSS);spawn(m,p.f,bx(b)+18,by(b)+20,{role:'guard',home:b,goal:p.a,sg:1,wv:2,L,book:toBook(LAIRBOOK[m]())})}
+  say(`大侵攻の予告！ ${NATION[p.f].n}の大軍が${BASES[p.a][0]}を狙っている`,true);snd('lose')}
+function siegeEnd(win,msg){const S=G.sg;for(const u of sgUnits()){u.sg=0;if(!win&&u.role==='guard')u.hp=-1}
+  S.p=Math.max(0,(S.p||0)+(win?1:-2));S.st=0;S.tm=SIEGE.gap*DIFF[G.d].rate;say(msg,true);if(!win){const n=Math.round(G.gold*.25);G.gold-=n;if(n)say(`混乱のなかで資金${n}を失った`);return}
+  S.win++;G.gold+=100+LV[S.a]*20;gain(150*xpMul(LV[S.a]));snd('cap');
+  const c=Object.keys(RELIC).filter(k=>relN(k)<MAXREL).sort(()=>Math.random()-.5).slice(0,3);if(c.length)S.pick=c;else G.gold+=1500}
+function siege(dt){const S=G.sg;if(S.pick){if(!(hero.down>0)&&(S.pt=(S.pt||0)+dt)>1.2)openRelic();return}
+  if(!S.st){if(ownN()<SIEGE.own)return;S.tm-=dt;if(S.tm<=0){const p=siegePlan();if(p)siegeStart(p);else S.tm=20}return}
+  S.tm-=dt;S.ck=(S.ck||0)-dt;if(S.ck>0)return;S.ck=.5;const L=sgUnits(),nm=BASES[S.a][0];S.left=L.length;
+  if(G.bases[S.a].f)return siegeEnd(false,`${nm}を守り切れなかった…`);
+  if(!L.length)return siegeEnd(true,S.st===1?'集結中の大軍を討ち、大侵攻を未然に防いだ！':`大侵攻から${nm}を守り切った！`);
+  if(S.st===1){if(S.tm>0)return;S.st=2;S.tm=SIEGE.max;say(`大軍が${nm}へ動き出した！`,true);snd('lose')}
+  for(const u of L)if(u.role==='guard'&&SIEGE.max-S.tm>=u.wv*SIEGE.wave){u.role='march';u.goal=S.a;u.born=G.t;u.t=0}
+  if(S.tm<=0){for(const u of L)u.hp=-1;siegeEnd(true,`敵は${nm}を落とせず、引き上げていった！`)}}
+function takeRelic(k){const S=G.sg;if(!S.pick||!S.pick.includes(k))return false;const o={h:1+rel('xheart'),f:1+rel('xflag'),s:1+rel('xstone')};G.rl[k]=relN(k)+1;S.pick=null;S.pt=0;
+  const h=hero,mh=hpOf(h.lv),mm=mpOf(h.lv);h.hp=h.hp>0?Math.min(mh,h.hp+mh-h.mh):h.hp;h.mh=mh;h.mp=Math.min(mm,h.mp+mm-h.mm);h.mm=mm;
+  const fl=(1+rel('xflag'))/o.f,st=(1+rel('xstone'))/o.s;for(const u of G.units)if(!u.f&&u!==h){const m=u.role==='fort'?st:u.role==='work'?1:fl;u.hp*=m;u.mh*=m;u.atk*=m}
+  say(`秘宝「${RELIC[k].n}」を手に入れた！`,true);return true}
 /* 攻めてくるときに通る道筋。raidの出どころと同じ条件で求める */
 let ways=[],wayV=-1;
 function raidWays(){if(wayV===landVer)return ways;ways=[];wayV=landVer;const B=G.bases,add=(a,x,y,f)=>{const c=(y>>4)*W+(x>>4);if(fieldOf(a)[c]<1e8)ways.push({f,p:trace(fieldOf(a),c)})};
@@ -1403,7 +1463,7 @@ function tick(dt){
       else if(alive(t)){hurt(t,s.d,src);burst(s.tx,s.ty,s.k==='dark'?'#ff6a5a':'#fff',3,25)}}
     else{s.x+=dx/d*v;s.y+=dy/d*v;s.a=Math.atan2(dy,dx)}}
   G.fs=G.ts=0;G.shots=G.shots.filter(s=>{if(s.life>0&&s.c){if(s.c.f)G.fs++;else if(s.c.tw)G.ts++}return s.life>0});
-  tickBases(dt);if(mode!=='play')return;
+  tickBases(dt);if(mode!=='play')return;siege(dt);if(mode!=='play')return;
   G.nt-=dt;if(G.nt<=0){G.nt=2;command();raid();
     const cntN={};G.units=G.units.filter(u=>{if(u.nest===undefined)return true;if(dist(u,h)>1000)return false;cntN[u.nest]=(cntN[u.nest]||0)+1;return true});
     G.nest.forEach((n,i)=>{const N=NEST[i],d=dist(N,h);n.tm-=2;if(n.tm>0||d>900)return;const c=cntN[i]||0,big=N.lair&&N.lair!=='den';
@@ -1419,7 +1479,7 @@ function tick(dt){
   if(G.hint===2&&hero.mp<hero.mm*.2){G.hint=3;say('MPが残りわずか。自国の拠点に戻ると早く回復します')}}
 function finish(){save();setMode('end');const all=G.uni;$('eT').textContent=all?'全国統一！':'魔王討伐！';
   $('eP').textContent=all?'すべての旗がひとつになり、大陸に長い平和が訪れた。':'闇は晴れた。落とした「隕石」を手に、残る領地を平らげるのも自由だ。';
-  $('eS').innerHTML=[['難易度',DIFF[G.d].n],['戦った時間',clock()],['将軍のレベル',hero.lv],['倒した敵',G.kills],['領地',`${G.bases.filter(b=>!b.f).length}/${NB}`],['倒れた回数',G.falls]].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}
+  $('eS').innerHTML=[['難易度',DIFF[G.d].n],['戦った時間',clock()],['将軍のレベル',hero.lv],['倒した敵',G.kills],['領地',`${G.bases.filter(b=>!b.f).length}/${NB}`],['倒れた回数',G.falls],['防いだ大侵攻',`${G.sg.win}/${G.sg.n-(G.sg.st?1:0)}`]].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}
 const clock=()=>`${G.t/3600|0}:${String(G.t/60%60|0).padStart(2,'0')}:${String(G.t%60|0).padStart(2,'0')}`;
 
 /* ===== 描画 ===== */
@@ -1456,7 +1516,7 @@ function draw(now,dt){
   const ring=(x,y,r,c,w=1,dash=[4,4],off=0)=>{cx.strokeStyle=c;cx.lineWidth=w;cx.setLineDash(dash);cx.lineDashOffset=off;cx.beginPath();cx.arc(x,y,r,0,6.284);cx.stroke();cx.setLineDash([])};
   G.bases.forEach((b,i)=>{if(!see(bx(i),by(i),90))return;ring(bx(i),cyOf(i),CAPR,NATION[b.f].c,2,[6,4]);if(b.cap>0){cx.strokeStyle=NATION[b.by].c;cx.lineWidth=5;cx.beginPath();cx.arc(bx(i),cyOf(i),CAPR,-1.57,-1.57+6.284*b.cap);cx.stroke()}});
   if(alive(hero)&&hero.inv>0)ring(hero.x,hero.y-7,15,'#7ff0e4',2,[4,3],now/40);
-  if(mode!=='title'&&alive(hero)){ring(hero.x,hero.y,RANGE,'#ffffffa0',1,[3,5],calm?0:-now/90);
+  if(mode!=='title'&&alive(hero)){ring(hero.x,hero.y,rng(),'#ffffffa0',1,[3,5],calm?0:-now/90);
     if(hero.dest){const p=calm?0:Math.abs(Math.sin(now/200))*3|0,X=hero.dest.x|0,Y=hero.dest.y|0;ring(X,Y,5+p/2,'#fff',1,[]);R(X-1,Y-15-p,3,7,INK);R(X-4,Y-9-p,9,2,INK);R(X,Y-14-p,1,6,'#ffe071');R(X-3,Y-9-p,7,1,'#ffe071');R(X-2,Y-8-p,5,1,'#ffe071');R(X-1,Y-7-p,3,1,'#ffe071')}}
   /* 自分の魔法は兵の下、敵の魔法は上に描く */
   {let n=0;for(const s of G.shots)if(s.c&&!s.c.f&&(SPELL[s.k]?.life?n++<36:1))drawZone(s,now,ring);for(const s of G.shots)if(s.c&&!s.c.f)drawSpell(s,now,R,ring)}
@@ -1554,6 +1614,7 @@ function hud(){const h=hero;$('lv').textContent='Lv '+h.lv;$('mstate').textConte
   bar('hp',h.hp,h.mh,1);bar('mp',h.mp,h.mm,1);bar('xp',h.xp,needXp(h.lv));
   const o=G.bases.map(b=>b.f).sort((a,b)=>a-b);[...$('pips').children].forEach((e,i)=>e.style.background=NATION[o[i]].c);
   $('cnt').textContent=`領地 ${o.filter(f=>!f).length}/${NB}`;$('clock').textContent=clock();$('gold').textContent=`資金 ${Math.floor(G.gold)}`;$('inc').textContent=`+${incomeAll()}／${Math.ceil(G.pay)}秒後`;
+  const sg=G.sg,sb=$('siege');sb.hidden=!sg.st;if(sg.st){const s=Math.max(0,Math.ceil(sg.tm));sb.firstChild.textContent=sg.st===1?`大侵攻まで ${s/60|0}:${String(s%60).padStart(2,'0')}`:`大侵攻！ 残り${sg.left??sgUnits().length}`;sb.lastChild.textContent=`狙い: ${BASES[sg.a][0]}（押すと地図）`}
   drawSpells();
   /* 右上は将軍の周りだけを映す */
   const ox=clamp((h.x/16|0)-MW/2,0,W-MW),oy=clamp((h.y/16|0)-MH/2,0,H-MH);mx.drawImage(miniBase,ox,oy,MW,MH,0,0,MW*3,MH*3);marks(mx,3,ox,oy,1);
@@ -1562,11 +1623,12 @@ function hud(){const h=hero;$('lv').textContent='Lv '+h.lv;$('mstate').textConte
 function marks(g,z,ox,oy,q){
   for(let i=0;i<LAIRS;i++){const N=NEST[i],X=(N.x/16-ox)*z,Y=(N.y/16-oy)*z,r=5*q;g.fillStyle=INK;g.beginPath();g.moveTo(X,Y-r-2);g.lineTo(X+r+2,Y+r+1);g.lineTo(X-r-2,Y+r+1);g.fill();g.fillStyle=N.lair==='den'?'#8df07a':'#ff7ad0';g.beginPath();g.moveTo(X,Y-r+2);g.lineTo(X+r-1,Y+r-1);g.lineTo(X-r+1,Y+r-1);g.fill()}const P=(x,y,r,c)=>{const X=(x/16-ox)*z,Y=(y/16-oy)*z;g.fillStyle=INK;g.fillRect(X-r-1.5|0,Y-r-1.5|0,r*2+3,r*2+3);g.fillStyle=c;g.fillRect(X-r|0,Y-r|0,r*2,r*2)};
   if(q>1&&g.canvas.id==='big'){g.lineJoin='round';for(const w of raidWays()){g.strokeStyle=w.f===5?'#1f7a2e':mix(NATION[w.f].c,'#000000',.25);g.lineWidth=3;g.setLineDash([7,5]);g.beginPath();w.p.forEach((c,i)=>g[i?'lineTo':'moveTo']((c%W+.5-ox)*z,((c/W|0)+.5-oy)*z));g.stroke()}g.setLineDash([])}
+  const sg=G.sg.st?G.sg:null;if(sg)for(const b of sg.src){const F=fieldOf(sg.a),p=trace(F,BASES[b][2]*W+BASES[b][1]);for(const[c,l]of[[INK,5],['#ff2a2a',3]]){g.strokeStyle=c;g.lineWidth=l*(q>1?1.4:.8);g.beginPath();p.forEach((c,i)=>g[i?'lineTo':'moveTo']((c%W+.5-ox)*z,((c/W|0)+.5-oy)*z));g.stroke()}}
   for(const f of G.forts)P(f.x,f.y,1.5*q,'#7ff0e4');for(const u of G.units)if(u.role==='work')P(u.x,u.y,2*q,'#ffe071');
   for(const u of G.units)if(u.role==='march')P(u.x,u.y,1,mix(NATION[u.f].c,'#ffffff',.4));
   G.bases.forEach((b,i)=>P(bx(i),by(i),(BASES[i][3]?7:5)*q,NATION[b.f].c));
   /* 攻められている拠点。右上の地図の外にあるときは端に出す */
-  G.bases.forEach((b,i)=>{if(!attacked(i))return;const m=11*q,X=clamp((bx(i)/16-ox)*z,m,g.canvas.width-m),Y=clamp((by(i)/16-oy)*z,m,g.canvas.height-m),on=mode!=='play'||animT/300&1;
+  G.bases.forEach((b,i)=>{if(!attacked(i)&&!(sg&&sg.a===i))return;const m=11*q,X=clamp((bx(i)/16-ox)*z,m,g.canvas.width-m),Y=clamp((by(i)/16-oy)*z,m,g.canvas.height-m),on=mode!=='play'||animT/300&1;
     g.lineWidth=3*q;g.strokeStyle=on?'#ff2a2a':'#fff';g.beginPath();g.arc(X,Y,10*q,0,6.284);g.stroke();g.font=`bold ${15*q}px sans-serif`;g.textAlign='center';g.textBaseline='middle';g.lineWidth=4;g.strokeStyle=INK;g.strokeText('!',X,Y);g.fillStyle='#ffe071';g.fillText('!',X,Y)});
   for(const d of G.drops)P(d.x,d.y,2*q,'#ffe071');if(!(hero.down>0))P(hero.x,hero.y,4*q,'#fff')}
 /* 全体の地図とワープ */
@@ -1578,13 +1640,18 @@ function showMap(){const c=$('big'),g=c.getContext('2d');c.width=W*3;c.height=H*
   if(p){g.strokeStyle='#fff';g.lineWidth=5;g.strokeRect(p[0]*3-20,p[1]*3-20,40,40)}
   $('mName').textContent=b?`${BASES[i][0]}　${NATION[b.f].n}${b.f?`　Lv${LV[i]}`:attacked(i)?'　攻められています！':''}`:N?`${LAIRN[N.lair]}　Lv${Math.round(N.L)}`:hit.length?`攻められています: ${hit.map(k=>BASES[k][0]).join('、')}`:'行き先を選んでください';
   const known=b&&b.f&&LORD[i].map(([s,...r])=>SPELL[s].n+(r.length?`（${r.map(rname).join('・')}）`:'')).join('→');
-  $('mSub').textContent=b?(b.f?`主の魔法: ${known}`:`${danger()?'敵が近くにいる間はワープできません':'ワープできます'}　収入${income(i)}　施設${G.forts.filter(q=>q.b===i).length}`):N?(N.lair==='den'?'魔物が次々に湧きます。レベル上げ向き':'倒すと魔法と特殊効果を落とします。2分ほどで戻ってきます'):'■拠点（自国へはワープ可）　緑▲: 魔物の巣　桃▲: 強い魔物　点線: 敵が攻めてくる道';
+  $('mSub').textContent=b&&G.sg.st&&i===G.sg.a?`大侵攻の狙い。${danger()?'敵が近くにいる間はワープできません':'ワープできます'}　集結地: ${G.sg.src.map(k=>BASES[k][0]).join('、')}`:b?(b.f?`主の魔法: ${known}`:`${danger()?'敵が近くにいる間はワープできません':'ワープできます'}　収入${income(i)}　施設${G.forts.filter(q=>q.b===i).length}`):N?(N.lair==='den'?'魔物が次々に湧きます。レベル上げ向き':'倒すと魔法と特殊効果を落とします。2分ほどで戻ってきます'):'■拠点（自国へはワープ可）　緑▲: 魔物の巣　桃▲: 強い魔物　点線: 敵が攻めてくる道　赤線: 大侵攻';
   $('bWarp').disabled=!b||b.f!==0||danger();$('bGo').disabled=!p;}
 $('big').onclick=e=>{const r=$('big').getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;let k=-1,bd=20;const at=(X,Y,i)=>{const d=Math.hypot(X-x,Y-y);if(d<bd){bd=d;k=i}};
   BASES.forEach((q,i)=>at(q[1],q[2],i));for(let i=0;i<LAIRS;i++)at(NEST[i].x/16,NEST[i].y/16,NB+i);mapSel=k;showMap()};
 $('bWarp').onclick=()=>{const i=mapSel,h=hero;if(i<0||i>=NB||G.bases[i].f||danger())return;h.x=bx(i);h.y=by(i)+12;h.dest=null;addHist(i);fx.push({k:'ring',x:h.x,y:h.y,r:50,c:'#7ff0e4',t:0,d:.7});setMode('play');snd('lv');save()};
 $('bGo').onclick=()=>{const i=mapSel;if(i<0)return;setMode('play');const N=i>=NB&&NEST[i-NB];if(N){setDest(N.x,N.y);say(`${LAIRN[N.lair]}へ向かいます`)}else{setDest(bx(i),by(i)+8);say(`${BASES[i][0]}へ向かいます`)}};
 $('bMap').onclick=()=>setMode('play');
+$('siege').onclick=()=>{if(mode!=='play'||hero.down>0||!G.sg.st)return;openMap();mapSel=G.sg.a;showMap()};
+/* 秘宝を選ぶ画面 */
+let relAt=0;
+const relCard=(k,n,tag)=>{const o=RELIC[k],e=el(tag,'',icon(k),el('span','',el('b','',`${o.n}${n>1?` ×${n}`:''}`),el('br'),o.t(n*o.v)));return e};
+function openRelic(){save();relAt=performance.now();$('rList').replaceChildren(...G.sg.pick.map(k=>{const e=relCard(k,relN(k)+1,'button');e.onclick=()=>{if(performance.now()-relAt<600)return;if(takeRelic(k)){setMode('play');snd('lv');save()}};return e}));setMode('relic')}
 /* 防衛施設の画面 */
 let fSel={x:0,y:0,id:0,k:'',c:null}; // x,yは画面の中心にする場所。idが0なら新しく建てる。kはこれから建てる塔、cは選んでいる枠（-1は魔法）
 const tpl={s:'',r:null}; // これから建てる塔に込める魔法と特殊効果
@@ -1638,6 +1705,7 @@ function drawPlace(vw,vh,ring,R){if(!plan.k){for(const q of G.forts)ring(q.x,q.y
   for(let y=cam.y>>4;y<=cam.y+vh>>4;y++)for(let x=cam.x>>4;x<=cam.x+vw>>4;x++){const n=y*W+x;if(x<1||y<1||x>=W-1||y>=H-1||!walkCost(n)||F[n]>1e8)continue;
     R(x*16,y*16,16,16,fortBase(k,Math.max(1,levelAt(n)),F[n],x*16+8,y*16+8)<=G.gold?'#3fe06a30':'#ff302048')}
   cx.lineJoin='round';for(const w of raidWays())for(const[c,l]of[[INK,5],[w.f===5?'#8df07a':mix(NATION[w.f].c,'#ffffff',.35),3]]){cx.strokeStyle=c;cx.lineWidth=l;cx.setLineDash([8,6]);cx.beginPath();w.p.forEach((c,i)=>cx[i?'lineTo':'moveTo'](c%W*16+8,(c/W|0)*16+8));cx.stroke()}cx.setLineDash([]);
+  if(G.sg.st)for(const b of G.sg.src){const p=trace(fieldOf(G.sg.a),BASES[b][2]*W+BASES[b][1]);for(const[c,l]of[[INK,8],['#ff2a2a',5]]){cx.strokeStyle=c;cx.lineWidth=l;cx.beginPath();p.forEach((c,i)=>cx[i?'lineTo':'moveTo'](c%W*16+8,(c/W|0)*16+8));cx.stroke()}}
   const q=plan.q;if(!q)return;const ok=!q.no&&q.cost<=G.gold,c=ok?'#fff':'#ff5a4a';
   if(q.way){cx.strokeStyle='#ffe071';cx.lineWidth=2;cx.setLineDash([3,4]);cx.beginPath();q.way.forEach((n,i)=>cx[i?'lineTo':'moveTo'](n%W*16+8,(n/W|0)*16+8));cx.stroke();cx.setLineDash([])}
   const rg=k==='ftow'?towStat({s:tpl.s,r:[tpl.r],lv:1}).rg:KIND[k].rng;if(rg)ring(plan.x,plan.y,rg,c,1.5,[5,4]);ring(plan.x,plan.y-3,13,c,2,[]);const p=sprite(k,0);cx.globalAlpha=.85;cx.drawImage(p,Math.round(plan.x-p.width/2),Math.round(plan.y-p.height+4));cx.globalAlpha=1}
@@ -1646,14 +1714,16 @@ $('bPlaceB').onclick=()=>openFort(view.x,view.y,0,plan.k==='ftow'?'ftow':'');$('
 $('bFort').onclick=()=>{wake();openFort()};$('bEdit').onclick=()=>{wake();if(mode==='play'&&!(hero.down>0))openPick()};$('bFortP').onclick=()=>{save();openPick(fSel)};$('bFortX').onclick=()=>{save();setMode('play')};$('bMFort').onclick=()=>{const i=mapSel,N=i>=NB&&NEST[i-NB];if(i<0)openFort();else if(N)openFort(N.x,N.y);else openFort(bx(i),by(i))};
 /* 引き継ぎコード: 進み具合だけを短い文字列にする */
 const sum=t=>{let h=7;for(let i=0;i<t.length;i++)h=Math.imul(h,31)+t.charCodeAt(i)|0;return(h>>>0).toString(36)};
-function exportCode(g){const h=g.units.find(u=>u.k==='hero'),t=btoa(JSON.stringify({d:g.d,t:Math.round(g.t),o:g.bases.map(b=>b.f).join(''),c:g.clear,u:g.uni||0,k:g.kills,n:g.caps,f:g.falls,h:g.hist,l:h.lv,x:Math.round(h.xp),b:h.book.map(b=>[b.s,b.r,b.off]),s:h.sp,e:h.sx,r:h.ru,p:Object.fromEntries(Object.entries(h.pf).map(([k,v])=>[k,Math.round(v)])),g:Math.round((g.gold||0)+g.units.reduce((n,u)=>n+(u.job?u.job.c:0),0)),F:(g.forts||[]).map(q=>[q.k,q.lv,0,Math.round(q.x),Math.round(q.y),q.b,+q.d.toFixed(1),...(q.s?[q.s,q.r]:[])])}));return`MK2.${t}.${sum(t)}`}
+function exportCode(g){const h=g.units.find(u=>u.k==='hero'),t=btoa(JSON.stringify({d:g.d,y:g.rl||{},z:g.sg?[g.sg.n,g.sg.win,g.sg.pick||0,g.sg.p||0]:[],t:Math.round(g.t),o:g.bases.map(b=>b.f).join(''),c:g.clear,u:g.uni||0,k:g.kills,n:g.caps,f:g.falls,h:g.hist,l:h.lv,x:Math.round(h.xp),b:h.book.map(b=>[b.s,b.r,b.off]),s:h.sp,e:h.sx,r:h.ru,p:Object.fromEntries(Object.entries(h.pf).map(([k,v])=>[k,Math.round(v)])),g:Math.round((g.gold||0)+g.units.reduce((n,u)=>n+(u.job?u.job.c:0),0)),F:(g.forts||[]).map(q=>[q.k,q.lv,0,Math.round(q.x),Math.round(q.y),q.b,+q.d.toFixed(1),...(q.s?[q.s,q.r]:[])])}));return`MK2.${t}.${sum(t)}`}
 function importCode(code){const[a,t,c]=code.replace(/\s/g,'').split('.');if(a!=='MK2'||!t||sum(t)!==c)throw 0;const p=JSON.parse(atob(t)),int=(v,lo,hi)=>clamp(Math.round(+v)||0,lo,hi);
   if(!/^[0-4]{40}$/.test(p.o)||!Array.isArray(p.b)||!Array.isArray(p.h))throw 0;
   newGame(int(p.d,0,2));const h=hero;G.t=int(p.t,20,1e7);G.hint=3;G.tip=1;G.clear=p.c?1:0;G.uni=p.u?1:0;G.kills=int(p.k,0,1e8);G.caps=int(p.n,0,1e6);G.falls=int(p.f,0,1e6);
+  for(const k in RELIC)if(p.y&&p.y[k])G.rl[k]=int(p.y[k],0,MAXREL);if(Array.isArray(p.z)){G.sg.n=int(p.z[0],0,1e4);G.sg.win=int(p.z[1],0,1e4);G.sg.p=int(p.z[3],0,1e4);if(Array.isArray(p.z[2])){const c=p.z[2].filter(k=>Object.hasOwn(RELIC,k)&&relN(k)<MAXREL).slice(0,3);if(c.length)G.sg.pick=c}}
   h.lv=int(p.l,1,99);h.xp=int(p.x,0,1e7);h.hp=h.mh=hpOf(h.lv);h.mp=h.mm=mpOf(h.lv);
   h.sp={fire:1};for(const k in SPELL)if(p.s&&p.s[k])h.sp[k]=int(p.s[k],1,MAXLV);h.sx={};for(const k in SPELL)if(p.e&&p.e[k])h.sx[k]=int(p.e[k],0,MAXLV);h.pf={};for(const k in SPELL)if(p.p&&p.p[k])h.pf[k]=int(p.p[k],0,1e6);h.ru={};for(const id in RUNE)for(let l=1;l<=MAXRUNE;l++){const k=rkey(id,l);if(p.r&&p.r[k])h.ru[k]=int(p.r[k],0,999)}
   h.book.forEach((b,i)=>{const q=p.b[i]||[];b.s=h.sp[q[0]]&&!h.book.some((o,j)=>j<i&&o.s===q[0])?q[0]:null;b.r.fill(null);b.off=q[2]?1:0;b.r.forEach((_,j)=>{const k=(q[1]||[])[j];if(k&&hero.ru[k]&&spareRune(k)>0)b.r[j]=k})});
   G.bases.forEach((b,i)=>b.f=i?+p.o[i]:0);G.units=G.units.filter(u=>u===h||(u.f===G.bases[u.home].f&&!(G.clear&&u.k==='maou')));for(let i=1;i<NB;i++)if(!G.bases[i].f){spawn('sword',0,bx(i)-8,by(i)+12,{home:i});spawn('bow',0,bx(i)+8,by(i)+12,{home:i})}
+  if(!Array.isArray(p.z))G.sg.p=sgFirst();
   G.gold=p.g===undefined?200+ownN()*40:int(p.g,0,1e8);const put=(k,l,r,x,y,b,d,s,e)=>{if(r||!Object.hasOwn(FORT,k)&&!Object.hasOwn(OLDFORT,k)||!Number.isInteger(b)||!G.bases[b]||G.bases[b].f||!(x>16&&y>16&&x<WW-16&&y<WH-16)||solid(x,y))return;const q={id:++G.fn,k,lv:int(l,1,MAXFORT),x:+x,y:+y,b,d:clamp(+d||0,0,999)};if(OLDFORT[k])asTower(q);else if(k==='ftow'){q.s=Object.hasOwn(h.sp,s)?s:'fire';q.r=[]}G.forts.push(q);if(k==='ftow'&&Array.isArray(e))e.slice(0,q.lv).forEach((v,j)=>{q.r[j]=typeof v==='string'&&hero.ru[v]&&!TOWNG(v)&&spareRune(v)>0?v:null});raiseFort(q)};
   if(Array.isArray(p.F))p.F.slice(0,3000).forEach(f=>Array.isArray(f)&&put(...f));
   else if(p.q)for(let i=0;i<NB;i++)if(Array.isArray(p.q[i]))p.q[i].slice(0,6).forEach((f,j)=>f&&put(f[0],f[1],f[2],bx(i)+SPOT[j][0],by(i)+SPOT[j][1],i,0));G.units=G.units.filter(u=>u.hp>0||u===h);
@@ -1683,7 +1753,7 @@ slim(store.get('madou-long-slim')==='1');$('me').onclick=()=>slim(!$('me').class
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 mini.onclick=()=>{wake();openMap()};
 let helpFrom='play';
-const setMode=m=>{mode=m;dirty=true;pts.clear();pinch=null;hold=null;$('title').hidden=m!=='title';$('hud').hidden=m==='title'||m==='place'||m==='end'||m==='code';$('pause').hidden=m!=='pause';$('book').hidden=m!=='book';$('map').hidden=m!=='map';$('fort').hidden=m!=='fort';$('place').hidden=m!=='place';drag=null;$('code').hidden=m!=='code';$('pT').textContent=helpFrom==='title'?'遊び方':'休止中';$('end').hidden=m!=='end';
+const setMode=m=>{mode=m;dirty=true;pts.clear();pinch=null;hold=null;$('title').hidden=m!=='title';$('hud').hidden=m==='title'||m==='place'||m==='end'||m==='code';$('pause').hidden=m!=='pause';$('book').hidden=m!=='book';$('map').hidden=m!=='map';$('fort').hidden=m!=='fort';$('place').hidden=m!=='place';drag=null;$('code').hidden=m!=='code';$('pT').textContent=helpFrom==='title'?'遊び方':'休止中';$('end').hidden=m!=='end';$('relic').hidden=m!=='relic';if(m==='pause'){const own=helpFrom==='play'&&G?Object.keys(RELIC).filter(relN):[];$('own').hidden=!own.length;$('own').replaceChildren(...own.map(k=>relCard(k,relN(k),'div')))}
   if(m==='title'){$('bCont').hidden=!store.get(SAVE);$('bNew').className=$('bCont').hidden?'go main':'go';$('bNew').textContent=$('bCont').hidden?'出陣する':'はじめから出陣する'}};
 $('bPause').onclick=()=>{save();helpFrom='play';setMode('pause');$('bQuit').hidden=$('bCode2').hidden=false};
 $('bHelp').onclick=()=>{helpFrom='title';setMode('pause');$('bQuit').hidden=$('bCode2').hidden=true};
@@ -1711,7 +1781,7 @@ function frame(now){
     hudT-=dt;if(hudT<=0&&mode==='play'){hudT=.1;hud()}saveT-=dt;if(saveT<=0){saveT=8;save()}}
   if(mode==='play'||mode==='title'){animT+=dt*1000;draw(animT,dt)}else if(dirty)draw(animT,0);
   dirty=mode!=='play'&&mode!=='title'&&dirtyNext;requestAnimationFrame(frame)}
-window.game={profNeed,openPick,KIND,FORT,BOSS,FL,SPOT,quote,order,upFort,dropFort,setTower,towStat,fortOf,tpl,load,raiseFort,fortUnit,upCost,sellOf,income,incomeAll,raidWays,openPlace,view,get cam(){return cam},get dpr(){return dpr},raid,spawn,toBook,LAIRBOOK,openFort,sprite,profRest,ownN,NEST,LAIRS,RD,LAIRN,fuse,rtext,runeKeys,profLv,attacked,safeBase,setZoom,get S(){return S},get anim(){return animT},SPELL,RUNE,BASES,LV,LORD,EDGE,DEMON,T,openBook,emit,spareRune,sockets,SLOTLV,NS,total,heroBook,importCode,exportCode,capture,fieldOf,dijkstra,walkCost,setDest,tick,get act(){return ACT.length},get hits(){return hitN},get G(){return G},get hero(){return hero},get mode(){return mode}};
+window.game={RELIC,SIEGE,relN,rel,takeRelic,openRelic,siegePlan,siegeStart,sgUnits,hpOf,mpOf,profNeed,openPick,KIND,FORT,BOSS,FL,SPOT,quote,order,upFort,dropFort,setTower,towStat,fortOf,tpl,load,raiseFort,fortUnit,upCost,sellOf,income,incomeAll,raidWays,openPlace,view,get cam(){return cam},get dpr(){return dpr},raid,spawn,toBook,LAIRBOOK,openFort,sprite,profRest,ownN,NEST,LAIRS,RD,LAIRN,fuse,rtext,runeKeys,profLv,attacked,safeBase,setZoom,get S(){return S},get anim(){return animT},SPELL,RUNE,BASES,LV,LORD,EDGE,DEMON,T,openBook,emit,spareRune,sockets,SLOTLV,NS,total,heroBook,importCode,exportCode,capture,fieldOf,dijkstra,walkCost,setDest,tick,get act(){return ACT.length},get hits(){return hitN},get G(){return G},get hero(){return hero},get mode(){return mode}};
 newGame(diff);setMode('title');requestAnimationFrame(frame);
 }
 </script>
