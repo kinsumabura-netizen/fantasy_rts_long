@@ -28,6 +28,8 @@
 - **魔物**: 拠点の間に魔物の巣（地図の緑▲）と、倒すと2分ほどで戻る強い魔物（桃▲）がいる。道の近くには湧かない
 - **拡大縮小**: 2本指、マウスのホイール
 - **表示の切り替え**: 左上の将軍の情報をタップすると、HPとMPだけの表示になる
+- **キーボード**: WASD・矢印キーで移動と選択、Enter・スペースで決定、Esc・Backspaceで戻る。1〜5 魔法、M 地図、B 防衛、E 編集、P 休止、R 速さ、N 音、I 左上の情報、＋− 拡大縮小
+- **ゲームパッド**（Xbox配置での名前）: 左スティック・十字キーで移動と選択、A 決定（戦闘中は魔法）、B 戻る、X 防衛、Y 地図、RB 編集、LB 左上の情報、LT・RT 縮小・拡大、メニュー 休止、ビュー 速さ
 - **引き継ぎ**: 「引き継ぎコード」を控えると、別の端末やブラウザで続きを遊べる
 
 ## 魔法の組み立て
@@ -47,4 +49,4 @@
 
 数値は `index.html` 内の「調整用データ」にまとまっています（`KIND` 兵とモンスター、`SPELL` 魔法、`RUNE` 特殊効果の説明、
 `BOOKS` 拠点の主の魔法、`PHASE` 魔王の魔法、`hpMul`・`atkMul` 土地のレベルによる強さ、`needXp` 必要経験値、`DIFF` 難易度）。
-拠点の名前と並びは `MAPROW`、特殊効果の倍率は `calc0` 関数、消費MPの計算は `castWeight`・`total` 関数、熟練度は `profNeed`・`train`、巣と強い魔物の配置は `EDGE.forEach` の部分、防衛施設は `FORT`・`KIND`、値段は `farMul`・`foeMul`・`upCost`、総数の上限は `FORTCAP`、魔導塔の威力は `KIND.ftow.atk`・`raiseFort`、魔力の溜まる速さは `TOWMP`、収入は `income`、侵攻は `raid` 関数、大侵攻は `SIEGE`・`siegeStart`・`siege`、秘宝は `RELIC`、強い魔物の魔法と動きは `LAIRBOOK`・`quirk` にあります。
+拠点の名前と並びは `MAPROW`、特殊効果の倍率は `calc0` 関数、消費MPの計算は `castWeight`・`total` 関数、熟練度は `profNeed`・`train`、巣と強い魔物の配置は `EDGE.forEach` の部分、防衛施設は `FORT`・`KIND`、値段は `farMul`・`foeMul`・`upCost`、総数の上限は `FORTCAP`、魔導塔の威力は `KIND.ftow.atk`・`raiseFort`、魔力の溜まる速さは `TOWMP`、収入は `income`、侵攻は `raid` 関数、大侵攻は `SIEGE`・`siegeStart`・`siege`、秘宝は `RELIC`、操作の割り当ては `DO`（キー）・`PAD`（ゲームパッド）、強い魔物の魔法と動きは `LAIRBOOK`・`quirk` にあります。

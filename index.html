@@ -15,6 +15,10 @@ canvas{image-rendering:pixelated}
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 [hidden]{display:none!important}
+/* キーボード・ゲームパッドで操作しているときだけ、選択中の枠とボタンの割り当てを出す */
+.keys :focus{outline:4px solid #ff7a1a!important;outline-offset:1px;box-shadow:0 0 0 7px #fff8e2!important;position:relative;z-index:2}.keys #stock :focus,.keys #fList :focus{outline-offset:-4px;box-shadow:none!important}
+.keys button[data-k]{position:relative}.keys:not(.pad) [data-k]::after,.pad [data-g]::after{position:absolute;right:-3px;top:-3px;z-index:3;min-width:17px;padding:0 3px;background:var(--ink);color:#ffe071;font-size:11px;line-height:16px;text-align:center}
+.keys:not(.pad) [data-k]::after{content:attr(data-k)}.pad [data-g]::after{content:attr(data-g)}.keys .spell::after{left:0;right:auto!important;top:0!important}
 .panel{background:var(--paper);border:3px solid var(--ink);box-shadow:inset 0 0 0 2px var(--paper),inset 0 0 0 4px var(--edge),0 4px 0 #0005}
 #hud{position:absolute;inset:0;pointer-events:none}
 #left{position:absolute;left:8px;top:8px;width:min(226px,calc(100vw - 158px))}
@@ -118,11 +122,11 @@ dt{color:var(--red);white-space:nowrap}dd{margin:0}
     <div id="money"><span id="gold"></span><span id="inc"></span></div>
   </section>
   <button id="siege" class="panel" hidden><b></b><span></span></button></div>
-  <div id="side">
+  <div id="side" data-k="M" data-g="Y">
     <canvas id="mini" width="96" height="72" aria-label="全国地図。タップした場所へ進みます"></canvas>
     <div id="tools">
-      <button id="bPause" class="panel">休止</button><button id="bSpeed" class="panel">1倍</button><button id="bSound" class="panel">音入</button>
-      <button id="bFort" class="panel">防衛</button><button id="bEdit" class="panel" aria-label="地図から防衛施設を選んで編集">編集</button>
+      <button id="bPause" class="panel" data-k="P" data-g="≡">休止</button><button id="bSpeed" class="panel" data-k="R" data-g="View">1倍</button><button id="bSound" class="panel" data-k="N">音入</button>
+      <button id="bFort" class="panel" data-k="B" data-g="X">防衛</button><button id="bEdit" class="panel" data-k="E" data-g="RB" aria-label="地図から防衛施設を選んで編集">編集</button>
     </div>
   </div>
   <div id="log" aria-live="polite"></div>
@@ -145,21 +149,21 @@ dt{color:var(--red);white-space:nowrap}dd{margin:0}
     <div id="info"></div>
     <div id="act"><button id="bUp">上の枠と入れ替え</button><button id="bOff"></button></div>
     <div id="stock"></div>
-    <button class="go main" id="bBook">戦いに戻る</button>
+    <button class="go main" id="bBook" data-k="Esc" data-g="B">戦いに戻る</button>
   </div>
 </div>
 <div id="map" class="over" hidden>
   <div class="box panel">
     <h2>全体地図</h2>
-    <canvas id="big" aria-label="全体地図。拠点をタップして選びます"></canvas>
+    <canvas id="big" tabindex="-1" aria-label="全体地図。拠点をタップして選びます"></canvas>
     <p id="mName"></p><p id="mSub"></p>
     <div class="two"><button class="go main" id="bWarp">ワープ</button><button class="go" id="bGo">歩いて行く</button><button class="go" id="bMFort">防衛</button></div>
-    <button class="go" id="bMap">閉じる</button>
+    <button class="go" id="bMap" data-k="Esc" data-g="B">閉じる</button>
   </div>
 </div>
 <div id="place" hidden>
   <div class="panel"><span id="pPic"></span><span id="pText" aria-live="polite"></span><span id="pGold"></span></div>
-  <div class="two"><button class="go main" id="bPlace">ここに建てる</button><button class="go" id="bPlaceB">選び直す</button><button class="go" id="bPlaceX">戦いに戻る</button></div>
+  <div class="two"><button class="go main" id="bPlace" data-k="Enter" data-g="A">ここに建てる</button><button class="go" id="bPlaceB" data-k="Esc" data-g="B">選び直す</button><button class="go" id="bPlaceX">戦いに戻る</button></div>
 </div>
 <div id="fort" class="over" hidden>
   <div class="box panel">
@@ -171,7 +175,7 @@ dt{color:var(--red);white-space:nowrap}dd{margin:0}
     <div id="fList"></div>
     <button class="go main" id="bFortGo" hidden>建てる場所を選ぶ</button>
     <button class="go main" id="bFortP" hidden>ほかの施設を選ぶ</button>
-    <button class="go main" id="bFortX">戦いに戻る</button>
+    <button class="go main" id="bFortX" data-k="Esc" data-g="B">戦いに戻る</button>
   </div>
 </div>
 <div id="code" class="over" hidden>
@@ -191,6 +195,8 @@ dt{color:var(--red);white-space:nowrap}dd{margin:0}
       <dt>移動</dt><dd>地面をタップ。押し続けると指の方へ進みます。</dd>
       <dt>地図</dt><dd>右上の地図をタップすると全体地図が開き、自国の拠点へワープできます。赤い丸と「!」は攻められている拠点です。</dd>
       <dt>拡大縮小</dt><dd>2本指、またはマウスのホイールで変えられます。</dd>
+      <dt>キーボード</dt><dd>WASD・矢印: 移動と選択／Enter・スペース: 決定／Esc・Backspace: 戻る／1〜5: 魔法／M: 地図／B: 防衛／E: 編集／P: 休止／R: 速さ／N: 音／I: 左上の情報／＋−: 拡大縮小</dd>
+      <dt>ゲームパッド</dt><dd>左スティック・十字キー: 移動と選択／A（下のボタン）: 決定、戦闘中は魔法／B（右）: 戻る／X（左）: 防衛／Y（上）: 地図／RB: 編集／LB: 左上の情報／LT・RT: 縮小・拡大／メニュー: 休止／ビュー: 速さ</dd>
       <dt>左上の情報</dt><dd>タップすると、HPとMPだけの表示に切り替わります。もう一度タップすると戻ります。</dd>
       <dt>魔物</dt><dd>地図の緑▲は魔物の巣、桃▲は強い魔物。どちらもレベル上げに使えます。</dd>
       <dt>熟練度</dt><dd>魔法は使うほど熟練し、消費MPが下がり、詠唱の間隔も短くなります。</dd>
@@ -1056,6 +1062,10 @@ function step(u,tx,ty,dt,mul=1){
   const s=Math.min(d,KIND[u.k].spd*(u===hero?1+rel('xboots'):1)*mul*SLOW[at(u.x>>4,u.y>>4)]*(u.slow>0?.4:1)*dt),mx=dx/d*s,my=dy/d*s;
   if(!solid(u.x+mx,u.y))u.x+=mx;if(!solid(u.x,u.y+my))u.y+=my;
   if(Math.abs(dx)>1)u.dir=dx>0?1:-1;u.mv=.15}
+/* キーやスティックでの移動。正面がふさがっていて少し横なら通れるときは、横へずれて角を抜ける */
+let walkTo=null;
+function walk(h,dt){const{x,y}=walkTo,ox=h.x,oy=h.y;step(h,h.x+x*40,h.y+y*40,dt);if(Math.hypot(h.x-ox,h.y-oy)>.05)return;
+  for(const r of[8,16,24])for(const k of[1,-1]){const a=h.x-y*r*k,b=h.y+x*r*k;if(clear(h.x,h.y,a,b)&&clear(a,b,a+x*14,b+y*14)){step(h,a,b,dt);return}}}
 function follow(u,F,dt,mul){
   let c=(u.y>>4)*W+(u.x>>4),px=u.x,py=u.y;
   for(let k=0;k<4&&F[c]>0;k++){const x=c%W,y=c/W|0;let b=c;
@@ -1447,7 +1457,8 @@ function tick(dt){
     if(h.inv>0)h.inv-=dt;h.rest=0;G.bases.forEach((b,i)=>{if(b.f===0&&inBase(i,h.x,h.y)){h.rest=1;addHist(i)}});for(const q of G.forts)if(q.k==='fcam'&&Math.hypot(q.x-h.x,q.y-h.y)<campR(q))h.rest=Math.max(h.rest,1+.25*(q.lv-1)); // restは回復の速さ
     h.mp=Math.min(h.mm,h.mp+h.mm*.016*dt);pickup();
     if(h.rest){h.hp=Math.min(h.mh,h.hp+h.mh*.06*h.rest*dt);h.mp=Math.min(h.mm,h.mp+h.mm*.08*h.rest*dt);if((h.hp<h.mh||h.mp<h.mm)&&Math.random()<dt*7)fx.push({k:'dot',x:h.x+rnd(-8,8),y:h.y,vx:0,vy:-22,c:h.hp<h.mh&&Math.random()<.5?'#8df07a':'#7fc8ff',t:0,d:.7,r:2})}
-    if(h.dest&&heroField){const d=Math.hypot(h.dest.x-h.x,h.dest.y-h.y);if(d<2)h.dest=null;
+    if(walkTo){h.dest=null;walk(h,dt)}
+    else if(h.dest&&heroField){const d=Math.hypot(h.dest.x-h.x,h.dest.y-h.y);if(d<2)h.dest=null;
       else{const ox=h.x,oy=h.y;if(d<150&&clear(h.x,h.y,h.dest.x,h.dest.y)||heroField[(h.y>>4)*W+(h.x>>4)]<.1)step(h,h.dest.x,h.dest.y,dt);else follow(h,heroField,dt);
         if(Math.hypot(h.x-ox,h.y-oy)<.05){h.stk=(h.stk||0)+dt;if(h.stk>.6){h.dest=null;h.stk=0}}else h.stk=0}}
     cast(dt)}
@@ -1474,8 +1485,8 @@ function tick(dt){
       spawn(N.k,5,N.x+rnd(-r,r),N.y+rnd(-r,r)*.7+(N.lair==='den'?14:0),{role:'mon',nest:i,nx:N.x,ny:N.y+(N.lair==='den'?10:0),L:N.L,...(big?{book:toBook(LAIRBOOK[N.k]())}:{})})})}
   G.units=G.units.filter(u=>u.hp>0||u===h);
   byId.clear();for(const u of G.units)byId.set(u.id,u);
-  if(!G.hint&&G.t>1.5){G.hint=1;say('行きたい場所をタップすると将軍が進みます')}
-  if(G.hint===1&&G.t>9){G.hint=2;say(`「${BASES[FIRST][0]}」の主を倒し、魔法を奪おう。右上の地図から行けます`)}
+  if(!G.hint&&G.t>1.5){G.hint=1;say(inp==='pad'?'左スティックで将軍が進みます':inp==='key'||matchMedia('(pointer:fine)').matches?'行きたい場所をクリックするか、WASD・矢印キーで将軍が進みます':'行きたい場所をタップすると将軍が進みます')}
+  if(G.hint===1&&G.t>9){G.hint=2;say(`「${BASES[FIRST][0]}」の主を倒し、魔法を奪おう。右上の地図${inp==='pad'?'（Yボタン）':inp==='key'?'（Mキー）':''}から行けます`)}
   if(G.hint===2&&hero.mp<hero.mm*.2){G.hint=3;say('MPが残りわずか。自国の拠点に戻ると早く回復します')}}
 function finish(){save();setMode('end');const all=G.uni;$('eT').textContent=all?'全国統一！':'魔王討伐！';
   $('eP').textContent=all?'すべての旗がひとつになり、大陸に長い平和が訪れた。':'闇は晴れた。落とした「隕石」を手に、残る領地を平らげるのも自由だ。';
@@ -1558,12 +1569,13 @@ function draw(now,dt){
   for(const d of G.drops)if(see(d.x,d.y)&&Math.hypot(d.x-hero.x,d.y-hero.y)<70){cx.font=`${12*dpr}px DotGothic16,monospace`;cx.lineWidth=3*dpr;cx.strokeStyle=INK;cx.lineJoin='round';const n=(d.r?RUNE:SPELL)[d.id].n;cx.strokeText(n,sx(d.x),sy(d.y+8));cx.fillStyle=d.r?'#fff':'#ffe071';cx.fillText(n,sx(d.x),sy(d.y+8))}
   for(const e of fx)if(e.k==='num'){const x=sx(e.x),y=sy(e.y)-e.t*34*dpr;cx.font=`${15*dpr}px DotGothic16,monospace`;cx.lineWidth=3*dpr;cx.strokeStyle=INK;cx.lineJoin='round';cx.strokeText(e.s,x,y);cx.fillStyle=e.c;cx.fillText(e.s,x,y)}
   if(mode==='place'&&!plan.k){cx.font=`${13*dpr}px DotGothic16,monospace`;cx.lineWidth=3*dpr;cx.strokeStyle=INK;cx.lineJoin='round';cx.fillStyle='#ffe071';for(const q of G.forts)if(see(q.x,q.y)){const x=sx(q.x),y=sy(q.y+15);cx.strokeText('Lv'+q.lv,x,y);cx.fillText('Lv'+q.lv,x,y)}}
+  if(mode==='place'&&plan.k&&plan.cur){const X=Math.round(sx(plan.cur.x)),Y=Math.round(sy(plan.cur.y)),q=Math.round(dpr);for(const[c,w]of[[INK,6],['#ff7a1a',3]]){cx.fillStyle=c;const o=6*q-(w-3)*q/2,l=12*q+(w-3)*q,h=w*q/2|0;cx.fillRect(X+o,Y-h,l,w*q);cx.fillRect(X-o-l,Y-h,l,w*q);cx.fillRect(X-h,Y+o,w*q,l);cx.fillRect(X-h,Y-o-l,w*q,l)}}
   if(hitN>=10&&mode!=='title'){const z=Math.min(1,hitN/150);cx.font=`${(22+z*22)*dpr}px DotGothic16,monospace`;cx.lineWidth=5*dpr;cx.strokeStyle=INK;cx.lineJoin='round';cx.fillStyle=hitN<40?'#fff':hitN<100?'#ffe071':'#ff8a4a';const X=cv.width/2,Y=cv.height-(118+z*8)*dpr;cx.strokeText(hitN+' HIT',X,Y);cx.fillText(hitN+' HIT',X,Y)}
   if(flash>0){flash-=dt;cx.fillStyle=`rgba(255,220,150,${Math.max(0,flash)})`;cx.fillRect(0,0,cv.width,cv.height)}
   if(mode!=='title'&&hero.down>0){cx.fillStyle='#1a103066';cx.fillRect(0,0,cv.width,cv.height)}}
 
 /* ===== HUD ===== */
-$('spells').innerHTML=SLOTLV.map((_,i)=>i).map(i=>`<button class="spell panel" id="sp${i}"><canvas width="12" height="12"></canvas><span></span><small></small><i class="cd"></i></button>`).join('');
+$('spells').innerHTML=SLOTLV.map((_,i)=>i).map(i=>`<button class="spell panel" id="sp${i}" data-k="${i+1}"${i?"":` data-g="A"`}><canvas width="12" height="12"></canvas><span></span><small></small><i class="cd"></i></button>`).join('');
 const DIG={2:'111001111100111',3:'111001111001111',4:'101101111001001',5:'111100111001111'};
 const icon=(k,c=document.createElement('canvas'))=>{c.width=c.height=12;if(k){const g=c.getContext('2d'),l=rlv(k);g.drawImage(sprite(rid(k)),-1,-1);
   if(l>1){g.fillStyle=INK;g.fillRect(7,5,5,7);g.fillStyle='#ffe071';for(let i=0;i<15;i++)if(DIG[l][i]==='1')g.fillRect(8+i%3,6+(i/3|0),1,1)}}return c};
@@ -1610,7 +1622,7 @@ $('face').getContext('2d').drawImage(sprite('hero'),0,0);
 $('pips').innerHTML=BASES.map(()=>'<i></i>').join('');
 const mini=$('mini'),mx=mini.getContext('2d');MW=96,MH=72;mini.width=MW*3;mini.height=MH*3;mx.imageSmoothingEnabled=false;
 const bar=(id,v,m,t)=>{const e=$(id);e.firstChild.style.width=clamp(v/m*100,0,100)+'%';if(t)e.lastChild.lastChild.textContent=`${Math.ceil(v)}/${m}`};
-function hud(){const h=hero;$('lv').textContent='Lv '+h.lv;$('mstate').textContent=h.down>0?`復活まで${Math.ceil(h.down)}秒`:h.rest&&(h.hp<h.mh||h.mp<h.mm)?'回復中':h.mp<3?'MP切れ':h.dest?'進軍中':'待機中';
+function hud(){const h=hero;$('lv').textContent='Lv '+h.lv;$('mstate').textContent=h.down>0?`復活まで${Math.ceil(h.down)}秒`:h.rest&&(h.hp<h.mh||h.mp<h.mm)?'回復中':h.mp<3?'MP切れ':h.dest||walkTo?'進軍中':'待機中';
   bar('hp',h.hp,h.mh,1);bar('mp',h.mp,h.mm,1);bar('xp',h.xp,needXp(h.lv));
   const o=G.bases.map(b=>b.f).sort((a,b)=>a-b);[...$('pips').children].forEach((e,i)=>e.style.background=NATION[o[i]].c);
   $('cnt').textContent=`領地 ${o.filter(f=>!f).length}/${NB}`;$('clock').textContent=clock();$('gold').textContent=`資金 ${Math.floor(G.gold)}`;$('inc').textContent=`+${incomeAll()}／${Math.ceil(G.pay)}秒後`;
@@ -1662,7 +1674,7 @@ const fixTpl=()=>{if(!hero.sp[tpl.s])tpl.s=(hero.book.find(b=>b.s)||{s:'fire'}).
 const towText=id=>rid(id)==='eco'?'魔力の消費が減り、重い組み合わせでも短い間隔で唱えられる':rid(id)==='drain'?'与えた傷に応じて、塔の体力を取り戻す':rtext(id);
 function showFort(){const far=q=>Math.hypot(q.x-fSel.x,q.y-fSel.y)+(q.id===fSel.id?-1e7:0),q=fortOf(fSel.id),own=[...G.forts].sort((a,b)=>far(a)-far(b)).slice(0,SHOWN),act=[],n=G.units.filter(u=>u.role==='work'&&u.hp>0).length,L=Math.min(...G.bases.map((b,i)=>b.f?99:FL[i]));if(!q)fSel.id=0;
   if(fSel.pick&&!q){openPick(fSel);return} // 取り壊したら、選ぶ画面に戻る
-  $('bFortP').hidden=!fSel.pick;$('fSlots').hidden=fSel.pick;
+  $('bFortP').hidden=!fSel.pick;for(const[e,on]of[[$('bFortP'),fSel.pick],[$('bFortX'),!fSel.pick]])if(on){e.dataset.k='Esc';e.dataset.g='B'}else{delete e.dataset.k;delete e.dataset.g}$('fSlots').hidden=fSel.pick;
   $('fSub').textContent=`資金 ${Math.floor(G.gold)}　収入 ${incomeAll()}／${PAYT}秒　施設 ${G.forts.length}${n?`　建設中 ${n}`:''}${G.forts.length>SHOWN?`　近い${SHOWN}個を表示`:''}`;
   const cell=(id,cls,...kids)=>{const e=el('button',cls,...kids);e.setAttribute('aria-pressed',id===fSel.id);e.onclick=()=>{fSel.id=id;fSel.k='';fSel.c=null;showFort()};return e};
   $('fSlots').replaceChildren(cell(0,'','＋',el('br'),'新しく建てる'),...own.map(f=>{const u=fortUnit(f);return cell(f.id,'',f.s?icon(f.s):pic(f.k),`${f.s?SPELL[f.s].n+'の塔':FORT[f.k].n} Lv${f.lv}`,el('br'),`体力${pct(u?u.hp/u.mh:0)}`)}));
@@ -1690,7 +1702,8 @@ function openPlace(k,at=fSel){fixTpl();view.x=at.x;view.y=at.y;plan={k,x:0,y:0,q
 /* 地図の上で、編集する施設を選ぶ画面。plan.kが空 */
 function openPick(at=hero){view.x=at.x;view.y=at.y;plan={k:'',x:0,y:0,q:null};setMode('place');showPlace()}
 function showPlace(note){dirty=true;const pk=!plan.k;$('bPlace').hidden=$('bPlaceB').hidden=pk;$('place').classList.toggle('pk',pk);
-  if(pk){$('pPic').replaceChildren();$('pText').className='';$('pText').textContent=note||(G.forts.length?'編集する施設をタップ。ドラッグで地図を動かせます':'まだ施設がありません。「防衛」から建てられます');$('pGold').textContent=`資金 ${Math.floor(G.gold)}`;return}
+  $('bPlaceX').dataset.k=pk?'Esc':'';$('bPlaceX').dataset.g=pk?'B':'';if(!pk){delete $('bPlaceX').dataset.k;delete $('bPlaceX').dataset.g}
+  if(pk){$('pPic').replaceChildren();$('pText').className='';$('pText').textContent=note||(G.forts.length?inp==='ptr'?'編集する施設をタップ。ドラッグで地図を動かせます':'編集する施設を方向キーかスティックで選び、決定してください':'まだ施設がありません。「防衛」から建てられます');$('pGold').textContent=`資金 ${Math.floor(G.gold)}`;return}
   const q=plan.q,F=FORT[plan.k];$('pPic').replaceChildren(plan.k==='ftow'?icon(tpl.s):pic(plan.k));const nm=plan.k==='ftow'?`${SPELL[tpl.s].n}の塔${tpl.r?`（${rname(tpl.r)}）`:''}`:F.n;
   $('pText').textContent=note||(!q?`${nm}を建てる場所をタップ。最寄りの拠点から工作兵が向かいます`:q.no?q.no:`${nm}　資金${q.cost}　${BASES[q.b][0]}から歩いて約${Math.round(q.d*16/KIND.worker.spd/5+.5)*5}秒${q.foe>1.5?'　敵地に近く割高':''}`);
   $('pGold').textContent=`資金 ${Math.floor(G.gold)}`;$('pText').className=q&&(q.no||q.cost>G.gold)&&!note?'lack':'';$('bPlace').disabled=!q||!!q.no||q.cost>G.gold;$('bPlace').textContent=q&&!q.no&&q.cost>G.gold?'資金が足りません':'ここに建てる'}
@@ -1700,7 +1713,7 @@ function pickSpot(px,py){tapAt=performance.now();if(!plan.k){const x=cam.x+px*dp
     if(b){snd2('tap');openFort(view.x,view.y,b.id,'',true)}else if(G.forts.length)showPlace('そこに施設はありません。丸で囲まれた施設をタップしてください');return}
   const x=Math.round(cam.x+px*dpr/S),y=Math.round(cam.y+py*dpr/S),f=G.forts.find(q=>Math.abs(q.x-x)<11&&y>q.y-20&&y<q.y+7);if(f){openFort(f.x,f.y,f.id);return}
   plan.x=x;plan.y=y;plan.q=quote(plan.k,x,y);showPlace()}
-function drawPlace(vw,vh,ring,R){if(!plan.k){for(const q of G.forts)ring(q.x,q.y-6,14,'#ffe071',2,[]);return}const F=walkMap(),k=plan.k;
+function drawPlace(vw,vh,ring,R){if(!plan.k){for(const q of G.forts){const on=plan.cur&&plan.cur.id===q.id;ring(q.x,q.y-6,on?19:14,on?'#ff7a1a':'#ffe071',on?4:2,[])}return}const F=walkMap(),k=plan.k;
   /* 緑は今の資金で建てられる所、赤は資金が足りない所 */
   for(let y=cam.y>>4;y<=cam.y+vh>>4;y++)for(let x=cam.x>>4;x<=cam.x+vw>>4;x++){const n=y*W+x;if(x<1||y<1||x>=W-1||y>=H-1||!walkCost(n)||F[n]>1e8)continue;
     R(x*16,y*16,16,16,fortBase(k,Math.max(1,levelAt(n)),F[n],x*16+8,y*16+8)<=G.gold?'#3fe06a30':'#ff302048')}
@@ -1739,6 +1752,7 @@ $('bCodeX').onclick=()=>{sure='';setMode(codeFrom)};
 function say(t,big){const p=document.createElement('p');p.textContent=t;if(big)p.className='big';const l=$('log');l.append(p);while(l.children.length>3)l.firstChild.remove();setTimeout(()=>p.remove(),big?3400:4200)}
 
 /* ===== 操作 ===== */
+let inp='ptr';
 let hold=null,holdT=0,pinch=null;const pts=new Map(),gap=()=>{const[a,b]=[...pts.values()];return Math.hypot(a.x-b.x,a.y-b.y)||1};
 const go=()=>{if(mode!=='play'||!hold||hero.down>0)return;setDest(clamp(cam.x+hold.x*dpr/S,20,WW-20),clamp(cam.y+hold.y*dpr/S,20,WH-20))};
 cv.addEventListener('pointerdown',e=>{wake();if(mode==='place'&&e.button<1){e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===2){drag=null;pinch={d:gap(),z:zoom}}else if(pts.size===1)drag={x:e.clientX,y:e.clientY,vx:view.x,vy:view.y,mv:0};return}if(mode!=='play'||e.button>0)return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}
@@ -1767,13 +1781,115 @@ $('bSpeed').onclick=()=>{speed=speed===1?2:1;$('bSpeed').textContent=speed+'倍'
 $('bSound').onclick=()=>{sound=!sound;wake();$('bSound').textContent=sound?'音入':'音切'};
 const showDiff=()=>[...$('diff').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===diff));
 $('diff').onclick=e=>{const d=e.target.dataset.d;if(d){diff=+d;showDiff()}};showDiff();
-addEventListener('keydown',e=>{if(e.repeat||mode==='code')return;if(e.key==='Escape'||e.key==='p'){if(mode==='play')$('bPause').click();else if(mode==='pause')$('bResume').click();else if(mode==='book')$('bBook').click();else if(mode==='map')$('bMap').click();else if(mode==='fort')$('bFortX').click();else if(mode==='place')$('bPlaceX').click()}if(e.key==='e'){if(mode==='play')$('bEdit').click();else if(mode==='place'&&!plan.k)$('bPlaceX').click()}if(e.key==='b')mode==='fort'?setMode('play'):openFort();if(e.key==='m')mode==='map'?setMode('play'):openMap();const n=+e.key-1;if(n>=0&&n<NS)openBook(n)});
+/* ===== キーボードとゲームパッド =====
+   どちらも「向き」「決定」「戻る」と画面を開く操作にまとめ、同じ処理に流す。
+   inp: 最後に使った操作（ptr: タッチやマウス、key、pad） */
+function setInp(k){if(inp===k)return;inp=k;const c=document.documentElement.classList;c.toggle('keys',k!=='ptr');c.toggle('pad',k==='pad');if(k==='ptr'&&plan.cur){plan.cur=null;dirty=true}}
+addEventListener('pointerdown',()=>setInp('ptr'),true);
+$('hud').addEventListener('click',e=>{if(e.detail&&document.activeElement)document.activeElement.blur()}); // 押したボタンに、次のスペースキーが効かないように
+const DIRKEY={KeyW:[0,-1],ArrowUp:[0,-1],KeyS:[0,1],ArrowDown:[0,1],KeyA:[-1,0],ArrowLeft:[-1,0],KeyD:[1,0],ArrowRight:[1,0]}; // 刻印ではなく位置で決めるので、海外の配列でも同じ場所
+const held=new Map();let stick=null,padBtn=[],padOk={},navD='',navT=0,navWait=false,lastMode='';
+const unit=(x,y)=>{const l=Math.hypot(x,y);return l?{x:x/l,y:y/l}:null};
+function dirNow(){let x=0,y=0;for(const k of held.keys()){x+=DIRKEY[k][0];y+=DIRKEY[k][1]}return unit(Math.sign(x),Math.sign(y))||stick}
+/* いまの画面で選べるもの */
+const NAVS='button:not(:disabled),textarea,#big',MENU=new Set(['title','pause','book','map','fort','relic','code','end']);
+const items=()=>[...$(mode).querySelectorAll(NAVS)].filter(e=>e.offsetParent);
+const cur=()=>{const a=document.activeElement;return a&&MENU.has(mode)&&$(mode).contains(a)&&a.matches(NAVS)&&a.offsetParent?a:null};
+const focusOn=(e,still)=>{if(!e)return;e.focus({preventScroll:true});if(!still)e.scrollIntoView({block:'nearest'})};
+const first=(...q)=>{for(const k of q){const e=[...$(mode).querySelectorAll(k)].find(e=>!e.disabled&&e.offsetParent);if(e)return e}return items()[0]};
+const inList=id=>first(`#${id} [aria-pressed=true]`,`#${id} button`);
+function focusFirst(){focusOn(mode==='title'?first('#bCont','#bNew'):mode==='pause'?$('bResume'):mode==='book'?first('#rows [aria-pressed=true]'):mode==='map'?$('big'):mode==='fort'?inList('fList'):mode==='code'?first($('cText').value?'#bCopy':'#cText'):items()[0],mode==='pause')}
+/* 四方のうち、いちばん近いもの。pは今の位置、Lは{x,y}の並び */
+function nearBy(p,L,d){const[dx,dy]={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[d];let b=null,bd=1e9;for(const q of L){const a=(q.x-p.x)*dx+(q.y-p.y)*dy,c=Math.abs((q.x-p.x)*dy)+Math.abs((q.y-p.y)*dx);if(a<=.5||c>a*2)continue;const v=a+c*1.5;if(v<bd){bd=v;b=q}}return b}
+const spots=()=>[...BASES.map((q,i)=>({x:q[1],y:q[2],i})),...Array.from({length:LAIRS},(_,i)=>({x:NEST[i].x/16,y:NEST[i].y/16,i:NB+i}))];
+const SECT='#rows,#act,#stock,#fSlots,#fSet,#fList';
+function nav(d){const a=cur();
+  if(mode==='place'){if(plan.k||!G.forts.length)return;const c=plan.cur;plan.cur=c&&nearBy(c,G.forts,d)||c;if(plan.cur){view.x=plan.cur.x;view.y=plan.cur.y}showPlace();return}
+  if(!a){focusFirst();return}
+  if(a.id==='big'){const L=spots(),q=nearBy(L[mapSel]||{x:hero.x/16,y:hero.y/16},L,d);if(q){mapSel=q.i;showMap()}return}
+  const r=a.getBoundingClientRect(),box=$(mode),ver=d==='up'||d==='down',neg=d==='up'||d==='left';
+  const scr=()=>{for(const e of[box,...box.children])if(e.scrollHeight>e.clientHeight+2){const t=e.scrollTop;e.scrollTop+=neg?-90:90;if(e.scrollTop!==t)return true}return false};
+  if(mode==='pause'&&d==='down'&&scr())return; // 説明を読み終えてからボタンへ
+  let b=null,bd=1e9;for(const e of items()){if(e===a)continue;const q=e.getBoundingClientRect(),st=e.closest('#stock');if(st&&!st.contains(a)){const v=st.getBoundingClientRect();if(q.bottom<v.top+8||q.top>v.bottom-8)continue}
+    const gap=d==='down'?q.top-r.bottom:d==='up'?r.top-q.bottom:d==='right'?q.left-r.right:r.left-q.right;if(gap<-6)continue;
+    const off=ver?Math.max(0,q.left-r.right,r.left-q.right):Math.max(0,q.top-r.bottom+4,r.top-q.bottom+4);if(!ver&&off>0)continue;
+    const v=Math.max(0,gap)+off*(ver?.1:2)+Math.abs(ver?q.left-r.left:q.top-r.top)*.05;if(v<bd){bd=v;b=e}}
+  /* 組み立て画面は、選んだ枠がそのまま操作の対象になる。施設の一覧は、離れるときに決まる */
+  if(b&&b.closest('#rows')){b.click();focusOn(inList('rows'));return}
+  if(a.closest('#fSlots')&&a.getAttribute('aria-pressed')!=='true'&&!(b&&b.closest('#fSlots'))&&(ver||!b)){a.click();focusOn(neg?inList('fSlots'):inList('fList'));return}
+  if(b){focusOn(b);return}
+  if(ver){scr();return}
+  /* 横に何もなければ、前後のまとまりへ移る */
+  if(mode==='book'||mode==='fort'){const g=[...new Set(items().map(e=>e.closest(SECT)||e))],n=g[g.indexOf(a.closest(SECT)||a)+(neg?-1:1)];if(n)focusOn(n.id&&n.matches(SECT)?inList(n.id):n)}}
+/* 決定 */
+function act(){
+  if(mode==='play'){openBook(0);return}
+  if(mode==='place'){const c=plan.cur;if(!c)return;if(!plan.k){if(c.id)openFort(c.x,c.y,c.id,'',true);return}
+    const f=G.forts.find(q=>Math.abs(q.x-c.x)<11&&c.y>q.y-20&&c.y<q.y+7);if(f){openFort(f.x,f.y,f.id);return}
+    aim();if(!$('bPlace').disabled)$('bPlace').click();return}
+  const a=cur();if(!a){focusFirst();return}
+  if(a.id==='big'){if(mapSel>=0)focusOn(first('#bWarp','#bGo'));return}
+  if(a.id==='cText')return;
+  const m=mode,sec=a.closest(SECT),L=sec?[...sec.querySelectorAll('button')]:[],n=L.indexOf(a),id=sec&&sec.id,c0=fSel.c,fuse=a.matches('.fuse');
+  a.click();if(mode!==m)return;
+  if(id==='rows')focusOn(inList('stock'));
+  else if(id==='stock'&&!fuse)focusOn(inList('rows'));
+  else if(id==='fSlots')focusOn(inList('fSlots'));
+  else if(id==='fSet')focusOn(inList(fSel.c===null?'fSet':'fList'));
+  else if(id==='fList'&&fSel.k==='ftow')focusOn(c0===null?inList('fList'):$('bFortGo'));
+  else if(id==='fList'&&c0!==null)focusOn([...$('fSet').children][c0+1]);
+  else if(!a.isConnected||a.disabled){const q=sec&&[...sec.querySelectorAll('button')].filter(e=>!e.disabled);focusOn(q&&q.length?q[Math.min(n,q.length-1)]:null)}}
+/* 戻る。途中まで選んでいるときは、1つ前の段階へ */
+function back(){const a=inp!=='ptr'&&cur(),id=a&&a.closest(SECT)?.id;
+  if(mode==='pause')$('bResume').click();
+  else if(mode==='book'){if(id==='stock')focusOn(inList('rows'));else $('bBook').click()}
+  else if(mode==='map'){if(a&&a.id!=='big')focusOn($('big'));else $('bMap').click()}
+  else if(mode==='fort'){if(a&&fSel.c!==null){const c=fSel.c;if(fSel.k)fSel.k='';fSel.c=null;showFort();focusOn($('fSet').hidden?inList('fList'):[...$('fSet').children][c+1])}else $(fSel.pick?'bFortP':'bFortX').click()}
+  else if(mode==='place')$(plan.k&&inp!=='ptr'?'bPlaceB':'bPlaceX').click();
+  else if(mode==='code')$('bCodeX').click()}
+const mapKey=()=>{if(mode==='map')setMode('play');else{openMap();if(mode==='map'&&G.sg.st){mapSel=G.sg.a;showMap()}}};
+const DO={p:()=>mode==='play'?$('bPause').click():mode==='pause'&&$('bResume').click(),m:mapKey,
+  b:()=>mode==='fort'?setMode('play'):mode==='play'&&$('bFort').click(),e:()=>mode==='play'?$('bEdit').click():mode==='place'&&!plan.k&&$('bPlaceX').click(),
+  r:()=>mode==='play'&&$('bSpeed').click(),n:()=>mode==='play'&&$('bSound').click(),i:()=>mode==='play'&&$('me').click(),
+  '+':()=>(mode==='play'||mode==='place')&&setZoom(zoom*1.1),'-':()=>(mode==='play'||mode==='place')&&setZoom(zoom/1.1)};DO['=']=DO[';']=DO['+'];
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
+  const txt=document.activeElement===$('cText');if(txt&&e.key!=='Escape')return;
+  const k=/^[ -~]$/.test(e.key)?e.key.toLowerCase():e.code.replace(/^Key/,'').toLowerCase(),n=/^(Digit|Numpad)[1-9]$/.test(e.code)?+e.code.slice(-1):0;
+  if(DIRKEY[e.code]){e.preventDefault();if(!e.repeat){setInp('key');held.set(e.code,0);navD='';if(mode===lastMode)navWait=false}return}
+  if(e.key==='Enter'||e.key===' '){if(mode==='play'&&document.activeElement!==document.body)return;e.preventDefault();if(!e.repeat){wake();setInp('key');act()}return}
+  if(e.key==='Escape'||e.key==='Backspace'){e.preventDefault();if(e.repeat)return;wake();if(mode==='play'){if(e.key==='Escape'){setInp('key');$('bPause').click()}}else{back();setInp('key')}return}
+  if(e.repeat&&DO[k]!==DO['+']&&DO[k]!==DO['-'])return;
+  if(n){if(n<=NS&&mode==='play'){setInp('key');openBook(n-1)}}else if(Object.hasOwn(DO,k)){setInp('key');DO[k]()}});
+addEventListener('keyup',e=>{if(held.get(e.code)===0)held.set(e.code,1);else held.delete(e.code)}); // 一瞬だけ押したキーも、次のコマで必ず1度は効かせる
+addEventListener('blur',()=>{held.clear();stick=null;padBtn=[]});
+addEventListener('gamepaddisconnected',e=>{delete padOk[e.gamepad.index];stick=null;padBtn=[];if(inp==='pad'&&mode==='play')$('bPause').click()});
+/* 標準配置: 0 A, 1 B, 2 X, 3 Y, 4 LB, 5 RB, 6 LT, 7 RT, 8 ビュー, 9 メニュー, 12〜15 十字 */
+const PAD={0:act,1:()=>mode!=='play'&&back(),2:DO.b,3:DO.m,4:DO.i,5:DO.e,8:DO.r,9:DO.p};
+function pollPad(dt){let P=[];try{P=navigator.getGamepads?[...navigator.getGamepads()].filter(p=>p&&p.connected&&p.buttons.length>9):[]}catch(e){return} // 埋め込み先で禁止されていることがある
+  if(!P.length){stick=null;padBtn=[];return}
+  const on=i=>P.some(p=>p.buttons[i]&&p.buttons[i].pressed);let x=on(15)-on(14),y=on(13)-on(12);
+  for(const p of P){const a=p.axes[0]||0,b=p.axes[1]||0,l=Math.hypot(a,b);if(l<.25)padOk[p.index]=1;if(!x&&!y&&padOk[p.index]&&l>.35){x=a;y=b}} // 一度も中央に戻らない軸は使わない
+  stick=unit(x,y);if(stick)setInp('pad');
+  for(let i=0;i<10;i++){const v=on(i),was=padBtn[i];padBtn[i]=v;if(!v)continue;if(i===6||i===7){if(mode==='play'||mode==='place'){setInp('pad');setZoom(zoom*Math.exp((i===7?1:-1)*dt*1.2))}}
+    else if(!was&&PAD[i]){wake();if(i!==1)setInp('pad');PAD[i]();setInp('pad')}}}
+/* 場所選びのカーソル。建てる値段をその場で出す */
+function aim(){const c=plan.cur;plan.x=Math.round(c.x);plan.y=Math.round(c.y);plan.q=quote(plan.k,plan.x,plan.y);showPlace()}
+function keys(dt){pollPad(dt);const v=dirNow();
+  if(mode!==lastMode){lastMode=mode;navWait=!!v;navD='';if(mode==='play'&&inp!=='ptr'&&document.activeElement)document.activeElement.blur()} // 画面が変わったら、いったん離すまで選択を動かさない
+  walkTo=mode==='play'&&!(hero.down>0)?v:null;if(walkTo)hold=null;
+  if(inp!=='ptr'){
+    if(mode==='place'){if(!plan.cur){if(plan.k){plan.cur={x:view.x,y:view.y};aim()}else{let b=null,bd=1e9;for(const q of G.forts){const d=Math.hypot(q.x-view.x,q.y-view.y);if(d<bd){bd=d;b=q}}if(b){plan.cur=b;view.x=b.x;view.y=b.y}showPlace()}}
+      else if(plan.k&&v&&!navWait){const c=plan.cur,n=dt*380*dpr/S;c.x=clamp(c.x+v.x*n,20,WW-20);c.y=clamp(c.y+v.y*n,20,WH-20);view.x=c.x;view.y=c.y;aim()}}
+    else if(MENU.has(mode)&&!cur())focusFirst();
+    if(MENU.has(mode)||mode==='place'&&!plan.k){const d=!v?'':Math.abs(v.x)>Math.abs(v.y)?(v.x<0?'left':'right'):v.y<0?'up':'down';
+      if(d!==navD){navD=d;navT=.35;if(d&&!navWait)nav(d)}else if(d&&!navWait&&(navT-=dt)<=0){navT=.1;nav(d)}}}
+  if(!v)navWait=false;for(const[k,r]of held)if(r)held.delete(k)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});addEventListener('pagehide',save);
 
 /* ===== 進行 ===== */
 let last=performance.now(),acc=0,hudT=0,saveT=0;
 function frame(now){
-  const dt=Math.min(.1,(now-last)/1000);last=now;
+  const dt=Math.min(.1,(now-last)/1000);last=now;keys(dt);
   /* 描画が続けて遅いときは解像度を下げる */
   if(mode==='play'){slow=clamp(slow+(dt>.03?1:-.5),0,90);if(slow>=90&&dpr>1.5){maxDpr=dpr>2?2:1.5;slow=0;size()}}
   if(mode==='play'){acc+=dt*speed;while(acc>=1/30&&mode==='play'){tick(1/30);acc-=1/30}
@@ -1781,7 +1897,7 @@ function frame(now){
     hudT-=dt;if(hudT<=0&&mode==='play'){hudT=.1;hud()}saveT-=dt;if(saveT<=0){saveT=8;save()}}
   if(mode==='play'||mode==='title'){animT+=dt*1000;draw(animT,dt)}else if(dirty)draw(animT,0);
   dirty=mode!=='play'&&mode!=='title'&&dirtyNext;requestAnimationFrame(frame)}
-window.game={RELIC,SIEGE,relN,rel,takeRelic,openRelic,siegePlan,siegeStart,sgUnits,hpOf,mpOf,profNeed,openPick,KIND,FORT,BOSS,FL,SPOT,quote,order,upFort,dropFort,setTower,towStat,fortOf,tpl,load,raiseFort,fortUnit,upCost,sellOf,income,incomeAll,raidWays,openPlace,view,get cam(){return cam},get dpr(){return dpr},raid,spawn,toBook,LAIRBOOK,openFort,sprite,profRest,ownN,NEST,LAIRS,RD,LAIRN,fuse,rtext,runeKeys,profLv,attacked,safeBase,setZoom,get S(){return S},get anim(){return animT},SPELL,RUNE,BASES,LV,LORD,EDGE,DEMON,T,openBook,emit,spareRune,sockets,SLOTLV,NS,total,heroBook,importCode,exportCode,capture,fieldOf,dijkstra,walkCost,setDest,tick,get act(){return ACT.length},get hits(){return hitN},get G(){return G},get hero(){return hero},get mode(){return mode}};
+window.game={get walkTo(){return walkTo},get inp(){return inp},get plan(){return plan},get mapSel(){return mapSel},get fSel(){return fSel},RELIC,SIEGE,relN,rel,takeRelic,openRelic,siegePlan,siegeStart,sgUnits,hpOf,mpOf,profNeed,openPick,KIND,FORT,BOSS,FL,SPOT,quote,order,upFort,dropFort,setTower,towStat,fortOf,tpl,load,raiseFort,fortUnit,upCost,sellOf,income,incomeAll,raidWays,openPlace,view,get cam(){return cam},get dpr(){return dpr},raid,spawn,toBook,LAIRBOOK,openFort,sprite,profRest,ownN,NEST,LAIRS,RD,LAIRN,fuse,rtext,runeKeys,profLv,attacked,safeBase,setZoom,get S(){return S},get anim(){return animT},SPELL,RUNE,BASES,LV,LORD,EDGE,DEMON,T,openBook,emit,spareRune,sockets,SLOTLV,NS,total,heroBook,importCode,exportCode,capture,fieldOf,dijkstra,walkCost,setDest,tick,get act(){return ACT.length},get hits(){return hitN},get G(){return G},get hero(){return hero},get mode(){return mode}};
 newGame(diff);setMode('title');requestAnimationFrame(frame);
 }
 </script>
